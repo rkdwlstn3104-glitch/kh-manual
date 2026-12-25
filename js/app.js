@@ -483,11 +483,7 @@
                 .join("")}
             </tbody>
           </table>
-          <p style="font-size:12px;color:var(--text-light);margin-top:8px;">※ ${D.committee.meetingRotation.note}</p>
-        </div>
-        <div class="box" data-checklist-group>
-          <h3>20항 · 왕국회관 합의서(S-46) 필수 관리 항목 <span class="check-badge">0 / 0</span></h3>
-          ${renderChecklist(D.committee.agreementChecklist, "s46_item20")}
+          <p class="muted-xs" style="margin-top:8px;">※ ${D.committee.meetingRotation.note}</p>
         </div>
       </section>
     `);
