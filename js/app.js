@@ -753,7 +753,6 @@
             <li><strong>소규모 사용 시 잠금 유지:</strong> 야외 봉사 모임, 성서 연구, 장로 모임, 청소 시에는 문을 계속 잠가 둠 (S-288 2항).</li>
             <li>숭배를 위해 모인 사람들을 보호하는 일을 최우선으로 하며, 안전 사고 위험 행동을 선제적으로 파악 (S-288 4항).</li>
           </ul>
-          <p class="muted-xs" style="margin-top:12px;">※ 열쇠 지급·정기 점검 및 경찰서 연락은 S-288 3·5항 및 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
         </div>
       </section>
     `);
