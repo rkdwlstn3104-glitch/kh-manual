@@ -182,11 +182,20 @@
     }
 
     if (results[3].status === "fulfilled" && results[3].value.length > 1) {
+      const headers = results[3].value[0].map((h) => h.trim());
+      const hasLandline = headers.includes("유선전화");
+      const iRole = headers.indexOf("구분") >= 0 ? headers.indexOf("구분") : 0;
+      const iOrg = headers.indexOf("소속") >= 0 ? headers.indexOf("소속") : 1;
+      const iName = headers.indexOf("이름") >= 0 ? headers.indexOf("이름") : 2;
+      const iPhone = headers.indexOf("휴대전화") >= 0 ? headers.indexOf("휴대전화") : (headers.indexOf("연락처") >= 0 ? headers.indexOf("연락처") : 3);
+      const iLand = hasLandline ? headers.indexOf("유선전화") : -1;
+
       D.contacts = results[3].value.slice(1).map((r) => ({
-        role: r[0] || "",
-        org: r[1] || "",
-        name: r[2] || "",
-        phone: r[3] || "-"
+        role: r[iRole] || "",
+        org: r[iOrg] || "",
+        name: r[iName] || "",
+        phone: r[iPhone] || "-",
+        landline: iLand >= 0 ? (r[iLand] || "-") : "-"
       }));
       updatedCount++;
     }
@@ -784,10 +793,15 @@
                   (c) => `<tr>
                     <td><strong>${c.role}</strong><div style="font-size:11px;color:var(--text-light);">${c.org}</div></td>
                     <td>
-                      ${c.name}
+                      <div>${c.name}</div>
                       ${
-                        c.phone !== "-"
-                          ? `<div><a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
+                        c.phone && c.phone !== "-"
+                          ? `<div style="margin-top:2px;"><span style="font-size:11px;color:var(--text-light);">휴대</span> <a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
+                          : ""
+                      }
+                      ${
+                        c.landline && c.landline !== "-"
+                          ? `<div style="margin-top:2px;"><span style="font-size:11px;color:var(--text-light);">유선</span> <a href="tel:${c.landline}">${c.landline}</a><button class="copy-btn" data-copy="${c.landline}">복사</button></div>`
                           : ""
                       }
                     </td>
