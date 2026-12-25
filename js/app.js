@@ -29,6 +29,9 @@
   let selectedSupplyCat = "전체";
   let selectedAssetCat = "전체";
   let calendarTab = "calendar";
+  let financeTab = "summary";
+  let supplyTab = "items";
+  let guidelineTab = "archive";
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
   const els = {
@@ -231,10 +234,12 @@
     if (updatedCount > 0) {
       buildSlidesHTML();
       renderCalendar();
+      renderFinance();
       renderCleaning();
       renderSupplies();
       renderAssets();
       renderEmergency();
+      renderGuidelines();
       goTo(currentIdx);
       const msg = `Google Sheets 동기화 완료 (${updatedCount}개 탭 반영)`;
       if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = msg;
@@ -499,56 +504,8 @@
     // 3. Finance
     htmlParts.push(`
       <section class="slide-card" data-slide="finance">
-        ${slideHead("1. 운영 거버넌스", "재정 및 지출 결의 기준", "S-42 / S-46")}
-        <div class="box box-primary">
-          <h3>승인된 목표 잔고 (${D.finance.targetBalance.serviceYear})</h3>
-          <p><strong>운영위 목표 잔고:</strong> ${D.finance.targetBalance.committee} &nbsp;|&nbsp; <strong>월 운영위 부담금 합계:</strong> ${D.finance.targetBalance.totalMonthly} <span style="font-size:12px;color:var(--text-muted);">(${D.finance.targetBalance.note})</span></p>
-        </div>
-        <div class="grid-3">
-          ${D.finance.limits
-            .map(
-              (l, idx) => `<div class="box ${idx === 2 ? "box-warn" : "box-primary"}">
-                <div style="font-size:12px;font-weight:700;color:var(--text-muted);">${l.level}</div>
-                <div style="font-size:20px;font-weight:800;margin:6px 0;color:var(--text-main);">${l.amount}</div>
-                <p>${l.note}</p>
-              </div>`
-            )
-            .join("")}
-        </div>
-        <div class="box">
-          <h3>정기 고정비 및 주요 점검 비용</h3>
-          <table class="data-table">
-            <thead><tr><th>항목</th><th>주기 / 납부일</th><th>금액 / 비고</th></tr></thead>
-            <tbody>
-              ${D.finance.fixedCosts
-                .map((f) => `<tr><td><strong>${f.item}</strong></td><td>${f.cycle}</td><td>${f.cost}</td></tr>`)
-                .join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="box box-accent" style="overflow-x:auto;">
-          <h3>회중별 월 운영위 부담금 (S-46 합의서 기준)</h3>
-          <table class="data-table">
-            <thead><tr><th>회중명</th><th>월 헌금액 (운영위 부담금)</th></tr></thead>
-            <tbody>
-              ${D.committee.agreementSummary
-                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.contribution}</td></tr>`)
-                .join("")}
-              <tr style="background:var(--bg-card);font-weight:700;">
-                <td>합계</td>
-                <td>${D.finance.targetBalance.totalMonthly}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="box">
-          <h3>주 계좌 및 회계 관리 핵심 규정 (S-42b)</h3>
-          <ul class="clean-list">
-            <li><strong>담당 및 감독:</strong> 연락 담당 회중의 회계의 종이 회계 업무를 돌보며, 연락 담당 회중의 서기가 감독합니다 (S-42b 1항).</li>
-            <li><strong>지불 권한 분리:</strong> 장로의 회들 전체가 2~5명의 지불 승인자를 선정하며, 회계의 종에게는 지불 권한을 주지 않습니다 (S-42b 4항).</li>
-            <li><strong>장부 및 보고:</strong> 「회계 용지」(S-26)와 「월 회계 보고」(S-44)를 사용하며, 서기는 월 내역서 확인·약식 서명 후 회계의 종에게 전달합니다 (S-42b 5~6항).</li>
-          </ul>
-        </div>
+        ${slideHead("1. 운영 거버넌스", "재정 · 지출 기준", "S-42b / S-46")}
+        <div id="financeContainer"></div>
       </section>
     `);
 
@@ -702,10 +659,112 @@
       </section>
     `);
 
-    // 14. Guidelines (Included vs Missing)
+    // 13. Guidelines (Tab-based)
     htmlParts.push(`
       <section class="slide-card" data-slide="guidelines">
-        ${slideHead("부록", "근거 지침 및 보관 서류 목록", "문서 / 기록 관리")}
+        ${slideHead("부록", "근거 지침 · 서류철", "문서 / 기록 관리")}
+        <div id="guidelinesContainer"></div>
+      </section>
+    `);
+
+    els.viewport.innerHTML = htmlParts.join("");
+    linkifyGuidelinesDOM(els.viewport);
+    updateChecklistBadges();
+  }
+
+  function slideHead(kicker, title, ref) {
+    return `<div class="slide-head">
+      <div>
+        <div class="slide-kicker">${kicker}</div>
+        <h2 class="slide-title">${title}</h2>
+      </div>
+      <span class="slide-ref">${ref}</span>
+    </div>`;
+  }
+
+  function renderFinance() {
+    const container = document.getElementById("financeContainer");
+    if (!container) return;
+    container.innerHTML = `
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill-btn ${financeTab === "summary" ? "active" : ""}" data-fin-tab="summary">💳 지출 한도 · 월 부담금</button>
+        <button class="pill-btn ${financeTab === "rules" ? "active" : ""}" data-fin-tab="rules">📒 S-42b 규정 · 정기 고정비</button>
+      </div>
+      ${
+        financeTab === "summary"
+          ? `
+        <div class="box box-primary" style="margin-bottom:14px;">
+          <h3>승인된 목표 잔고 (${D.finance.targetBalance.serviceYear})</h3>
+          <p><strong>운영위 목표 잔고:</strong> ${D.finance.targetBalance.committee} &nbsp;|&nbsp; <strong>월 운영위 부담금 합계:</strong> ${D.finance.targetBalance.totalMonthly} <span class="muted-xs">(${D.finance.targetBalance.note})</span></p>
+        </div>
+        <div class="grid-3" style="margin-bottom:14px;">
+          ${D.finance.limits
+            .map(
+              (l, idx) => `<div class="box ${idx === 2 ? "box-warn" : "box-primary"}">
+                <div class="muted-xs" style="font-weight:700;">${l.level}</div>
+                <div style="font-size:20px;font-weight:800;margin:6px 0;color:var(--text-main);">${l.amount}</div>
+                <p>${l.note}</p>
+              </div>`
+            )
+            .join("")}
+        </div>
+        <div class="box box-accent" style="overflow-x:auto;">
+          <h3>회중별 월 운영위 부담금 (S-46 합의서 기준)</h3>
+          <table class="data-table">
+            <thead><tr><th>회중명</th><th>월 헌금액 (운영위 부담금)</th></tr></thead>
+            <tbody>
+              ${D.committee.agreementSummary
+                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.contribution}</td></tr>`)
+                .join("")}
+              <tr style="background:var(--bg-card);font-weight:700;">
+                <td>합계</td>
+                <td>${D.finance.targetBalance.totalMonthly}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>`
+          : `
+        <div class="box" style="margin-bottom:14px;">
+          <h3>정기 고정비 및 주요 점검 비용</h3>
+          <table class="data-table">
+            <thead><tr><th>항목</th><th>주기 / 납부일</th><th>금액 / 비고</th></tr></thead>
+            <tbody>
+              ${D.finance.fixedCosts
+                .map((f) => `<tr><td><strong>${f.item}</strong></td><td>${f.cycle}</td><td>${f.cost}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="box">
+          <h3>주 계좌 및 회계 관리 핵심 규정 (S-42b)</h3>
+          <ul class="clean-list">
+            <li><strong>담당 및 감독:</strong> 연락 담당 회중의 회계의 종이 회계 업무를 돌보며, 연락 담당 회중의 서기가 감독합니다 (S-42b 1항).</li>
+            <li><strong>지불 권한 분리:</strong> 장로의 회들 전체가 2~5명의 지불 승인자를 선정하며, 회계의 종에게는 지불 권한을 주지 않습니다 (S-42b 4항).</li>
+            <li><strong>장부 및 보고:</strong> 「회계 용지」(S-26)와 「월 회계 보고」(S-44)를 사용하며, 서기는 월 내역서 확인·약식 서명 후 회계의 종에게 전달합니다 (S-42b 5~6항).</li>
+          </ul>
+        </div>`
+      }
+    `;
+    container.querySelectorAll("[data-fin-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        financeTab = btn.dataset.finTab;
+        renderFinance();
+      });
+    });
+    linkifyGuidelinesDOM(container);
+  }
+
+  function renderGuidelines() {
+    const container = document.getElementById("guidelinesContainer");
+    if (!container) return;
+    container.innerHTML = `
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill-btn ${guidelineTab === "archive" ? "active" : ""}" data-g-tab="archive">🗂️ 보관 서류 목록 (${D.guidelines.archiveDocs.length})</button>
+        <button class="pill-btn ${guidelineTab === "docs" ? "active" : ""}" data-g-tab="docs">📚 근거 지침 (보유 ${D.guidelines.included.length} · 미보유 ${D.guidelines.missing.length})</button>
+      </div>
+      ${
+        guidelineTab === "archive"
+          ? `
         <div class="box box-accent" style="overflow-x:auto;">
           <h3>🗂️ 회중 · 운영위 필수 보관 서류 목록 (${D.guidelines.archiveDocs.length}종)</h3>
           <table class="data-table">
@@ -716,9 +775,10 @@
                 .join("")}
             </tbody>
           </table>
-          <p style="margin-top:8px;font-size:12.5px;color:var(--text-muted);">※ 각 서류의 상세 점검 주기는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
-        </div>
-        <div class="box box-primary" style="overflow-x:auto;">
+          <p class="muted-xs" style="margin-top:8px;">※ 각 서류의 상세 점검 주기는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
+        </div>`
+          : `
+        <div class="box box-primary" style="overflow-x:auto;margin-bottom:14px;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
           <table class="data-table">
             <thead><tr><th>문서명 / 번호</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
@@ -745,23 +805,16 @@
                 .join("")}
             </tbody>
           </table>
-        </div>
-      </section>
-    `);
-
-    els.viewport.innerHTML = htmlParts.join("");
-    linkifyGuidelinesDOM(els.viewport);
-    updateChecklistBadges();
-  }
-
-  function slideHead(kicker, title, ref) {
-    return `<div class="slide-head">
-      <div>
-        <div class="slide-kicker">${kicker}</div>
-        <h2 class="slide-title">${title}</h2>
-      </div>
-      <span class="slide-ref">${ref}</span>
-    </div>`;
+        </div>`
+      }
+    `;
+    container.querySelectorAll("[data-g-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        guidelineTab = btn.dataset.gTab;
+        renderGuidelines();
+      });
+    });
+    linkifyGuidelinesDOM(container);
   }
 
   function renderCalendar() {
@@ -907,14 +960,20 @@
     const filtered = selectedSupplyCat === "전체" ? D.supplies : D.supplies.filter((s) => s.category === selectedSupplyCat);
 
     container.innerHTML = `
-      <div class="pill-group" style="margin-bottom:12px;">
-        ${cats
-          .map(
-            (cat) => `<button class="pill-btn ${cat === selectedSupplyCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
-          )
-          .join("")}
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill-btn ${supplyTab === "items" ? "active" : ""}" data-sup-tab="items">🛒 비품 구매 목록</button>
+        <button class="pill-btn ${supplyTab === "contacts" ? "active" : ""}" data-sup-tab="contacts">📞 담당자 · 업체 연락처</button>
       </div>
-      <div class="grid-2">
+      ${
+        supplyTab === "items"
+          ? `
+        <div class="pill-group" style="margin-bottom:12px;">
+          ${cats
+            .map(
+              (cat) => `<button class="pill-btn ${cat === selectedSupplyCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+            )
+            .join("")}
+        </div>
         <div class="box" style="overflow-x:auto;">
           <h3>청소·설비 비품 구매 목록</h3>
           <table class="data-table">
@@ -923,7 +982,7 @@
               ${filtered
                 .map(
                   (s) => `<tr>
-                    <td><strong>${s.name}</strong><div style="font-size:11px;color:var(--text-light);">${s.category}</div></td>
+                    <td><strong>${s.name}</strong><div class="muted-xs">${s.category}</div></td>
                     <td>
                       ${s.product} (${s.vendor})
                       <div><a href="${getSupplySearchUrl(s)}" target="_blank" rel="noopener">${s.url ? "구매 링크 열기 ↗" : "쿠팡 검색하기 ↗"}</a></div>
@@ -933,7 +992,8 @@
                 .join("")}
             </tbody>
           </table>
-        </div>
+        </div>`
+          : `
         <div class="box" style="overflow-x:auto;">
           <h3>담당자 및 협력업체 연락처</h3>
           <table class="data-table">
@@ -951,17 +1011,17 @@
               ]
                 .map(
                   (c) => `<tr>
-                    <td><strong>${c.role}</strong><div style="font-size:11px;color:var(--text-light);">${c.org}</div></td>
+                    <td><strong>${c.role}</strong><div class="muted-xs">${c.org}</div></td>
                     <td>
                       <div>${c.name}</div>
                       ${
                         c.phone && c.phone !== "-"
-                          ? `<div style="margin-top:2px;"><span style="font-size:11px;color:var(--text-light);">휴대</span> <a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
+                          ? `<div style="margin-top:2px;"><span class="muted-xs">휴대</span> <a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
                           : ""
                       }
                       ${
                         c.landline && c.landline !== "-"
-                          ? `<div style="margin-top:2px;"><span style="font-size:11px;color:var(--text-light);">유선</span> <a href="tel:${c.landline}">${c.landline}</a><button class="copy-btn" data-copy="${c.landline}">복사</button></div>`
+                          ? `<div style="margin-top:2px;"><span class="muted-xs">유선</span> <a href="tel:${c.landline}">${c.landline}</a><button class="copy-btn" data-copy="${c.landline}">복사</button></div>`
                           : ""
                       }
                     </td>
@@ -970,9 +1030,15 @@
                 .join("")}
             </tbody>
           </table>
-        </div>
-      </div>
+        </div>`
+      }
     `;
+    container.querySelectorAll("[data-sup-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        supplyTab = btn.dataset.supTab;
+        renderSupplies();
+      });
+    });
     container.querySelectorAll("[data-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedSupplyCat = btn.dataset.cat;
@@ -1279,10 +1345,12 @@
       localStorage.removeItem("kh_manual_checks");
       buildSlidesHTML();
       renderCalendar();
+      renderFinance();
       renderCleaning();
       renderSupplies();
       renderAssets();
       renderEmergency();
+      renderGuidelines();
       goTo(currentIdx);
       showToast("체크리스트를 초기화했습니다.");
     });
@@ -1355,10 +1423,12 @@
     renderTOC();
     buildSlidesHTML();
     renderCalendar();
+    renderFinance();
     renderCleaning();
     renderSupplies();
     renderAssets();
     renderEmergency();
+    renderGuidelines();
     bindGlobalEvents();
 
     const hashId = location.hash.replace("#", "");
