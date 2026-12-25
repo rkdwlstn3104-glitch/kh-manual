@@ -153,12 +153,41 @@
     let updatedCount = 0;
 
     if (results[0].status === "fulfilled" && results[0].value.length > 1) {
-      D.committee.agreementSummary = results[0].value.slice(1).map((r) => ({
-        cong: r[0] || "",
-        weekday: r[1] || "-",
-        weekend: r[2] || "-",
-        contribution: r[3] || "-"
-      }));
+      const headers = results[0].value[0].map((h) => h.trim());
+      const col = (name) => headers.indexOf(name);
+      const hasYear = col("연도") >= 0;
+      const rows = results[0].value.slice(1).map((r) => {
+        if (hasYear) {
+          return {
+            year: (r[col("연도")] || "").trim(),
+            cong: r[col("회중명")] || "",
+            weekday: r[col("주중집회")] || "-",
+            weekend: r[col("주말집회")] || "-",
+            contribution: r[col("월헌금액")] || "-"
+          };
+        }
+        return {
+          year: "",
+          cong: r[0] || "",
+          weekday: r[1] || "-",
+          weekend: r[2] || "-",
+          contribution: r[3] || "-"
+        };
+      }).filter((item) => item.cong);
+
+      let filteredRows = rows;
+      if (hasYear) {
+        const numericYears = rows
+          .map((item) => parseInt(item.year, 10))
+          .filter((n) => !Number.isNaN(n));
+        if (numericYears.length) {
+          const latestYear = String(Math.max(...numericYears));
+          filteredRows = rows.filter((item) => item.year.startsWith(latestYear));
+        }
+      }
+      if (filteredRows.length) {
+        D.committee.agreementSummary = filteredRows;
+      }
       updatedCount++;
     }
 
@@ -209,12 +238,37 @@
     }
 
     if (results[4].status === "fulfilled" && results[4].value.length > 1) {
-      D.committee.members = results[4].value.slice(1).map((r) => ({
-        role: r[0] || "",
-        cong: r[1] || "",
-        name: r[2] || "",
-        phone: r[3] || "-"
-      }));
+      const headers = results[4].value[0].map((h) => h.trim());
+      const col = (name, fallbackIdx) => {
+        const idx = headers.indexOf(name);
+        return idx >= 0 ? idx : fallbackIdx;
+      };
+      const idxRole = col("직책", 0);
+      const idxCong = col("회중", 1);
+      const idxName = col("성명", 2);
+      const idxPhone = col("연락처", 3);
+      const idxAppointed = headers.indexOf("임명일자");
+      const idxStatus = headers.indexOf("상태");
+
+      D.committee.members = results[4].value
+        .slice(1)
+        .filter((r) => {
+          const role = (r[idxRole] || "").trim();
+          const name = (r[idxName] || "").trim();
+          if (!role && !name) return false;
+          if (idxStatus >= 0) {
+            const st = (r[idxStatus] || "").trim();
+            if (st === "종료") return false;
+          }
+          return true;
+        })
+        .map((r) => ({
+          role: r[idxRole] || "",
+          cong: r[idxCong] || "",
+          name: r[idxName] || "",
+          phone: r[idxPhone] || "-",
+          appointedAt: idxAppointed >= 0 ? (r[idxAppointed] || "").trim() : ""
+        }));
       updatedCount++;
     }
 
@@ -529,6 +583,11 @@
                 <div style="font-size:18px;font-weight:800;margin:4px 0;">${m.name}</div>
                 <div style="font-size:13px;color:var(--text-muted);">${m.role}</div>
                 ${
+                  m.appointedAt && m.appointedAt !== "-"
+                    ? `<div style="margin-top:4px;font-size:12px;color:var(--text-muted);">임명일자: ${m.appointedAt}</div>`
+                    : ""
+                }
+                ${
                   m.phone && m.phone !== "-"
                     ? `<div style="margin-top:6px;font-size:13px;"><a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button></div>`
                     : ""
@@ -542,7 +601,7 @@
             ? `<div class="box" style="overflow-x:auto;">
                 <h3>지정 담당자 현황</h3>
                 <table class="data-table">
-                  <thead><tr><th>직책</th><th>회중</th><th>성명 / 연락처</th></tr></thead>
+                  <thead><tr><th>직책</th><th>회중</th><th>성명 / 연락처</th><th>임명일자</th></tr></thead>
                   <tbody>
                     ${appointedRoles
                       .map(
@@ -550,6 +609,7 @@
                           <td><strong>${m.role}</strong></td>
                           <td>${m.cong}</td>
                           <td>${m.name}${m.phone && m.phone !== "-" ? ` · <a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button>` : ""}</td>
+                          <td>${m.appointedAt || "-"}</td>
                         </tr>`
                       )
                       .join("")}
