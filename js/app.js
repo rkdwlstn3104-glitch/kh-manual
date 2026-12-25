@@ -698,7 +698,12 @@
           ${currentData.tasks.map((t) => `<li>${t}</li>`).join("")}
         </ul>
       </div>
+      <div class="box" data-checklist-group style="margin-top:14px;">
+        <h3>정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시) <span class="check-badge">0 / 0</span></h3>
+        ${renderChecklist(D.periodicChecklist, "periodic_audit")}
+      </div>
     `;
+    updateChecklistBadges();
     container.querySelectorAll("[data-month]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedMonth = Number(btn.dataset.month);
