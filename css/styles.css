@@ -1328,3 +1328,11 @@ body.font-large .guideline-sec p {
     padding: clamp(16px, 3vw, 24px);
   }
 }
+
+.cover-hero .g-link {
+  color: #bfdbfe;
+}
+
+.cover-hero .g-link:hover {
+  color: #ffffff;
+}

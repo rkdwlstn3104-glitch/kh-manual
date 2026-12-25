@@ -1137,7 +1137,8 @@
       else btn.removeAttribute("aria-current");
     });
     els.viewport.scrollTop = 0;
-    history.replaceState(null, "", `#${meta.id}`);
+    const nextUrl = currentIdx === 0 ? location.pathname : `#${meta.id}`;
+    history.replaceState(null, "", nextUrl);
   }
 
   function runLiveSearch(query) {
