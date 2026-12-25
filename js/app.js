@@ -44,8 +44,165 @@
     liveSearchResults: document.getElementById("liveSearchResults"),
     printBtn: document.getElementById("printBtn"),
     resetCheckBtn: document.getElementById("resetCheckBtn"),
+    sheetsBtn: document.getElementById("sheetsBtn"),
+    sheetsModal: document.getElementById("sheetsModal"),
+    closeSheetsModal: document.getElementById("closeSheetsModal"),
+    sheetUrlInput: document.getElementById("sheetUrlInput"),
+    sheetSyncStatus: document.getElementById("sheetSyncStatus"),
+    syncSheetBtn: document.getElementById("syncSheetBtn"),
+    clearSheetBtn: document.getElementById("clearSheetBtn"),
     toast: document.getElementById("toast")
   };
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [];
+    let cell = "";
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          cell += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          row.push(cell.trim());
+          cell = "";
+        } else if (ch === "\n" || ch === "\r") {
+          if (ch === "\r" && text[i + 1] === "\n") i++;
+          row.push(cell.trim());
+          if (row.some((c) => c !== "")) rows.push(row);
+          row = [];
+          cell = "";
+        } else {
+          cell += ch;
+        }
+      }
+    }
+    if (cell.length > 0 || row.length > 0) {
+      row.push(cell.trim());
+      if (row.some((c) => c !== "")) rows.push(row);
+    }
+    return rows;
+  }
+
+  function extractSheetId(input) {
+    const val = (input || "").trim();
+    if (!val) return "";
+    const m = val.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    return m ? m[1] : val;
+  }
+
+  async function fetchSheetTab(sheetId, tabName) {
+    const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const csv = await res.text();
+    if (csv.trim().startsWith("<!DOCTYPE") || csv.trim().startsWith("<html")) {
+      throw new Error("시트가 공개(링크 뷰어) 상태가 아닙니다.");
+    }
+    return parseCSV(csv);
+  }
+
+  async function syncFromGoogleSheets(rawInput, silent) {
+    const sheetId = extractSheetId(rawInput);
+    if (!sheetId) return false;
+    const tabs = D.googleSheets?.tabs || {};
+    if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = "시트 데이터를 불러오는 중...";
+
+    const results = await Promise.allSettled([
+      fetchSheetTab(sheetId, tabs.meetings || "집회시간_윤번"),
+      fetchSheetTab(sheetId, tabs.rotation || "윤번설정"),
+      fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
+      fetchSheetTab(sheetId, tabs.contacts || "연락처"),
+      fetchSheetTab(sheetId, tabs.supplies || "비품목록")
+    ]);
+
+    let updatedCount = 0;
+
+    if (results[0].status === "fulfilled" && results[0].value.length > 1) {
+      D.committee.agreementSummary = results[0].value.slice(1).map((r) => ({
+        cong: r[0] || "",
+        weekday: r[1] || "-",
+        weekend: r[2] || "-",
+        contribution: r[3] || "-"
+      }));
+      updatedCount++;
+    }
+
+    if (results[1].status === "fulfilled" && results[1].value.length > 1) {
+      const r = results[1].value[1];
+      D.committee.meetingRotation = {
+        year: r[0] || D.committee.meetingRotation.year,
+        rule: r[1] || D.committee.meetingRotation.rule,
+        nextDate: r[2] || D.committee.meetingRotation.nextDate,
+        note: r[3] || "Google Sheets에서 실시간 동기화됨"
+      };
+      updatedCount++;
+    }
+
+    if (results[2].status === "fulfilled" && results[2].value.length > 1) {
+      D.assets = results[2].value.slice(1).map((r) => ({
+        category: r[0] || "기타",
+        name: r[1] || "",
+        location: r[2] || "-",
+        model: r[3] || "-",
+        cycle: r[4] || "-",
+        vendor: r[5] || "-",
+        phone: r[6] || "-",
+        note: r[7] || ""
+      }));
+      updatedCount++;
+    }
+
+    if (results[3].status === "fulfilled" && results[3].value.length > 1) {
+      D.contacts = results[3].value.slice(1).map((r) => ({
+        role: r[0] || "",
+        org: r[1] || "",
+        name: r[2] || "",
+        phone: r[3] || "-"
+      }));
+      updatedCount++;
+    }
+
+    if (results[4].status === "fulfilled" && results[4].value.length > 1) {
+      D.supplies = results[4].value.slice(1).map((r) => ({
+        category: r[0] || "기타",
+        name: r[1] || "",
+        product: r[2] || "",
+        vendor: r[3] || "",
+        url: r[4] || ""
+      }));
+      updatedCount++;
+    }
+
+    if (updatedCount > 0) {
+      buildSlidesHTML();
+      renderCalendar();
+      renderCleaning();
+      renderSupplies();
+      renderAssets();
+      renderEmergency();
+      goTo(currentIdx);
+      const msg = `Google Sheets 동기화 완료 (${updatedCount}개 탭 반영)`;
+      if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = msg;
+      if (!silent) showToast(msg);
+      return true;
+    } else {
+      const errMsg = "불러온 탭이 없습니다. 시트 공유 설정(링크 뷰어)과 탭 이름을 확인해 주세요.";
+      if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = errMsg;
+      if (!silent) showToast("시트 동기화 실패");
+      return false;
+    }
+  }
 
   function showToast(msg) {
     els.toast.textContent = msg;
@@ -807,6 +964,39 @@
     els.menuToggle.addEventListener("click", () => els.sidebar.classList.toggle("open"));
     els.printBtn.addEventListener("click", () => window.print());
 
+    els.sheetsBtn.addEventListener("click", () => {
+      const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+      els.sheetUrlInput.value = savedId;
+      els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
+      els.sheetsModal.hidden = false;
+    });
+
+    els.closeSheetsModal.addEventListener("click", () => {
+      els.sheetsModal.hidden = true;
+    });
+
+    els.sheetsModal.addEventListener("click", (e) => {
+      if (e.target === els.sheetsModal) els.sheetsModal.hidden = true;
+    });
+
+    els.syncSheetBtn.addEventListener("click", async () => {
+      const id = extractSheetId(els.sheetUrlInput.value);
+      if (!id) {
+        els.sheetSyncStatus.textContent = "Google Sheets URL 또는 ID를 입력해 주세요.";
+        return;
+      }
+      localStorage.setItem("kh_sheet_id", id);
+      const ok = await syncFromGoogleSheets(id, false);
+      if (ok) els.sheetsModal.hidden = true;
+    });
+
+    els.clearSheetBtn.addEventListener("click", () => {
+      localStorage.removeItem("kh_sheet_id");
+      els.sheetUrlInput.value = "";
+      els.sheetSyncStatus.textContent = "연동을 해제했습니다. 새로고침 시 기본 데이터로 돌아갑니다.";
+      showToast("시트 연동 해제됨");
+    });
+
     els.resetCheckBtn.addEventListener("click", () => {
       localStorage.removeItem("kh_manual_checks");
       buildSlidesHTML();
@@ -882,6 +1072,11 @@
     const hashId = location.hash.replace("#", "");
     const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
     goTo(hashIdx >= 0 ? hashIdx : 0);
+
+    const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId;
+    if (activeSheetId) {
+      syncFromGoogleSheets(activeSheetId, true);
+    }
   }
 
   init();
