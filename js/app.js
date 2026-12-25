@@ -1161,11 +1161,20 @@
     });
   }
 
+  function linkifyPhones(text) {
+    if (!text) return "";
+    return text.replace(/(0\d{1,2}-\d{3,4}-\d{4})/g, '<a href="tel:$1">$1</a>');
+  }
+
   function renderAssets() {
     const container = document.getElementById("assetsContainer");
     if (!container) return;
     const cats = ["전체", ...new Set(D.assets.map((a) => a.category))];
     const filtered = selectedAssetCat === "전체" ? D.assets : D.assets.filter((a) => a.category === selectedAssetCat);
+    const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    const assetSheetUrl = activeSheetId
+      ? `https://docs.google.com/spreadsheets/d/${activeSheetId}/edit?gid=265389772#gid=265389772`
+      : "#";
 
     container.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
@@ -1176,6 +1185,11 @@
             )
             .join("")}
         </div>
+        ${
+          activeSheetId
+            ? `<a class="nav-pill" href="${assetSheetUrl}" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">📊 자산_AS 시트 보기 ↗</a>`
+            : ""
+        }
       </div>
       <div class="sheet-table-wrap">
         <table class="sheet-table">
@@ -1216,12 +1230,46 @@
                         : "-"
                     }
                   </td>
-                  <td>${a.note || ""}</td>
+                  <td>${linkifyPhones(a.note || "")}</td>
                 </tr>`
               )
               .join("")}
           </tbody>
         </table>
+      </div>
+      <div class="asset-cards">
+        ${filtered
+          .map((a, i) => {
+            const details = [
+              a.qty && a.qty !== "-" ? `수량: ${a.qty}` : "",
+              a.maker && a.maker !== "-" ? `제조사: ${a.maker}` : "",
+              a.model && a.model !== "-" ? `규격: ${a.model}` : "",
+              a.installedAt && a.installedAt !== "-" ? `설치: ${a.installedAt}` : "",
+              a.cost && a.cost !== "-" ? `금액: ${a.cost}` : ""
+            ].filter(Boolean);
+            return `<div class="asset-card">
+              <div class="asset-card-head">
+                <span class="tag">${a.category}</span>
+                <span class="muted-xs">#${i + 1}</span>
+              </div>
+              <div class="asset-card-title">${a.name}</div>
+              <div class="asset-card-rows">
+                <div class="asset-card-row"><strong>점검·교체 주기:</strong> ${a.cycle || "-"}</div>
+                <div class="asset-card-row"><strong>업체·담당자:</strong> ${a.vendor || "-"}</div>
+                ${details.length ? `<div class="asset-card-row">${details.join(" · ")}</div>` : ""}
+                ${a.note ? `<div class="asset-card-row"><strong>비고:</strong> ${linkifyPhones(a.note)}</div>` : ""}
+              </div>
+              ${
+                a.phone && a.phone !== "-"
+                  ? `<div class="asset-card-actions">
+                      <a class="asset-call-btn" href="tel:${a.phone.replace(/[^0-9+]/g, "")}">📞 ${a.phone} 전화 걸기</a>
+                      <button class="copy-btn" data-copy="${a.phone}">번호 복사</button>
+                    </div>`
+                  : ""
+              }
+            </div>`;
+          })
+          .join("")}
       </div>
       ${syncNote("자산_AS")}
     `;
