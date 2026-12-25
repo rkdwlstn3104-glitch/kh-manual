@@ -13,7 +13,7 @@
     { id: "cleaning", icon: "🧹", group: "청소 · 시설 관리", title: "집회 전·후 청소", ref: "한/중 전환 지원" },
     { id: "waxing", icon: "✨", group: "청소 · 시설 관리", title: "바닥 왁스 가이드", ref: "6단계 표준 절차" },
     { id: "waste", icon: "♻️", group: "청소 · 시설 관리", title: "쓰레기 분리배출", ref: "부천시 배출 기준" },
-    { id: "supplies", icon: "🛒", group: "청소 · 시설 관리", title: "비품 구매 · 연락처", ref: "발주처 / 협력업체" },
+    { id: "supplies", icon: "🛒", group: "청소 · 시설 관리", title: "비품 구매 목록", ref: "발주처 / 구매 링크" },
     { id: "assets", icon: "🧰", group: "청소 · 시설 관리", title: "주요 자산 · A/S", ref: "설비 / 유지보수" },
     { id: "safety-general", icon: "🔐", group: "안전 · 보안 · 부록", title: "일반 안전 · 열쇠", ref: "S-288 1~6항" },
     { id: "emergency", icon: "🚨", group: "안전 · 보안 · 부록", title: "방해 · 비상 대응", ref: "S-288 10~18항" },
@@ -30,7 +30,6 @@
   let selectedAssetCat = "전체";
   let calendarTab = "calendar";
   let financeTab = "summary";
-  let supplyTab = "items";
   let guidelineTab = "archive";
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
@@ -565,10 +564,10 @@
       </section>
     `);
 
-    // 7. Supplies & Contacts
+    // 7. Supplies
     htmlParts.push(`
       <section class="slide-card" data-slide="supplies">
-        ${slideHead("2. 청소·유지보수", "비품 구매 목록 및 연락처", "발주처 / 협력업체")}
+        ${slideHead("2. 청소·유지보수", "비품 구매 목록", "발주처 / 구매 링크")}
         <div id="suppliesContainer"></div>
       </section>
     `);
@@ -960,85 +959,33 @@
     const filtered = selectedSupplyCat === "전체" ? D.supplies : D.supplies.filter((s) => s.category === selectedSupplyCat);
 
     container.innerHTML = `
-      <div class="pill-group" style="margin-bottom:14px;">
-        <button class="pill-btn ${supplyTab === "items" ? "active" : ""}" data-sup-tab="items">🛒 비품 구매 목록</button>
-        <button class="pill-btn ${supplyTab === "contacts" ? "active" : ""}" data-sup-tab="contacts">📞 담당자 · 업체 연락처</button>
+      <div class="pill-group" style="margin-bottom:12px;">
+        ${cats
+          .map(
+            (cat) => `<button class="pill-btn ${cat === selectedSupplyCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+          )
+          .join("")}
       </div>
-      ${
-        supplyTab === "items"
-          ? `
-        <div class="pill-group" style="margin-bottom:12px;">
-          ${cats
-            .map(
-              (cat) => `<button class="pill-btn ${cat === selectedSupplyCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
-            )
-            .join("")}
-        </div>
-        <div class="box" style="overflow-x:auto;">
-          <h3>청소·설비 비품 구매 목록</h3>
-          <table class="data-table">
-            <thead><tr><th>품목</th><th>제품명 / 구매 링크</th></tr></thead>
-            <tbody>
-              ${filtered
-                .map(
-                  (s) => `<tr>
-                    <td><strong>${s.name}</strong><div class="muted-xs">${s.category}</div></td>
-                    <td>
-                      ${s.product} (${s.vendor})
-                      <div><a href="${getSupplySearchUrl(s)}" target="_blank" rel="noopener">${s.url ? "구매 링크 열기 ↗" : "쿠팡 검색하기 ↗"}</a></div>
-                    </td>
-                  </tr>`
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </div>`
-          : `
-        <div class="box" style="overflow-x:auto;">
-          <h3>담당자 및 협력업체 연락처</h3>
-          <table class="data-table">
-            <thead><tr><th>구분</th><th>담당 / 연락처</th></tr></thead>
-            <tbody>
-              ${[
-                ...D.committee.members.map((m) => ({
-                  role: m.role,
-                  org: m.cong,
-                  name: m.name,
-                  phone: m.phone || "-",
-                  landline: "-"
-                })),
-                ...D.contacts.filter((c) => !c.role.startsWith("운영 위원"))
-              ]
-                .map(
-                  (c) => `<tr>
-                    <td><strong>${c.role}</strong><div class="muted-xs">${c.org}</div></td>
-                    <td>
-                      <div>${c.name}</div>
-                      ${
-                        c.phone && c.phone !== "-"
-                          ? `<div style="margin-top:2px;"><span class="muted-xs">휴대</span> <a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
-                          : ""
-                      }
-                      ${
-                        c.landline && c.landline !== "-"
-                          ? `<div style="margin-top:2px;"><span class="muted-xs">유선</span> <a href="tel:${c.landline}">${c.landline}</a><button class="copy-btn" data-copy="${c.landline}">복사</button></div>`
-                          : ""
-                      }
-                    </td>
-                  </tr>`
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </div>`
-      }
+      <div class="box" style="overflow-x:auto;">
+        <h3>청소·설비 비품 구매 목록</h3>
+        <table class="data-table">
+          <thead><tr><th>품목</th><th>제품명 / 구매 링크</th></tr></thead>
+          <tbody>
+            ${filtered
+              .map(
+                (s) => `<tr>
+                  <td><strong>${s.name}</strong><div class="muted-xs">${s.category}</div></td>
+                  <td>
+                    ${s.product} (${s.vendor})
+                    <div><a href="${getSupplySearchUrl(s)}" target="_blank" rel="noopener">${s.url ? "구매 링크 열기 ↗" : "쿠팡 검색하기 ↗"}</a></div>
+                  </td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
     `;
-    container.querySelectorAll("[data-sup-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        supplyTab = btn.dataset.supTab;
-        renderSupplies();
-      });
-    });
     container.querySelectorAll("[data-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedSupplyCat = btn.dataset.cat;
