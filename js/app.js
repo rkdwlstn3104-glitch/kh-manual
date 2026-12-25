@@ -337,7 +337,7 @@
 
   function linkifyGuidelinesDOM(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    const re = /(S-289|S-288|S-287|S-179|S-46|S-42b|S-42|DC-82|TO-5i|TO-5|S-5|운영위 업무|양돌)/g;
+    const re = /(월간 유지보수 및 대청소|S-289|S-288|S-287|S-179|S-46|S-42b|S-42|DC-82|TO-5i|TO-5|S-5|운영위 업무|양돌)/g;
     const nodes = [];
     let n;
     while ((n = walker.nextNode())) {
@@ -351,7 +351,34 @@
       const parts = textNode.nodeValue.split(re);
       parts.forEach((part) => {
         if (!part) return;
-        if (re.test(part)) {
+        if (part === "월간 유지보수 및 대청소") {
+          const btnClean = document.createElement("button");
+          btnClean.type = "button";
+          btnClean.className = "g-link";
+          btnClean.dataset.jump = "4";
+          btnClean.title = "5번 집회 전·후 청소 지침으로 이동";
+          btnClean.textContent = part;
+          frag.appendChild(btnClean);
+
+          frag.appendChild(document.createTextNode(" ("));
+          const btnWax = document.createElement("button");
+          btnWax.type = "button";
+          btnWax.className = "g-link";
+          btnWax.dataset.jump = "5";
+          btnWax.title = "6번 바닥 왁스 가이드로 이동";
+          btnWax.textContent = "바닥 왁스";
+          frag.appendChild(btnWax);
+
+          frag.appendChild(document.createTextNode(" · "));
+          const btnDc = document.createElement("button");
+          btnDc.type = "button";
+          btnDc.className = "g-link";
+          btnDc.dataset.guideline = "DC-82";
+          btnDc.title = "DC-82 안전 표준 PDF 보기";
+          btnDc.textContent = "DC-82";
+          frag.appendChild(btnDc);
+          frag.appendChild(document.createTextNode(")"));
+        } else if (re.test(part)) {
           re.lastIndex = 0;
           const btn = document.createElement("button");
           btn.type = "button";
@@ -732,6 +759,7 @@
     els.viewport.innerHTML = htmlParts.join("");
     linkifyGuidelinesDOM(els.viewport);
     updateChecklistBadges();
+    linkifyGuidelinesDOM(container);
   }
 
   function slideHeadById(id) {
@@ -1015,6 +1043,7 @@
         <div class="box box-accent" data-checklist-group>
           <h3>${cleaningLang === "ko" ? "기타 및 월간 대청소" : "其他与每月大扫除"} <span class="check-badge">0 / 0</span></h3>
           ${renderChecklist(c.monthly, `clean_monthly_${cleaningLang}`)}
+          <p class="muted-xs" style="margin-top:8px;">※ 2개 이상 회중 합동 작업 시 운영 위원 중 1명을 안전 조정자로 지정하고 DC-82 안전 지침을 따릅니다 (양돌 17항).</p>
         </div>
       </div>
     `;
@@ -1025,6 +1054,7 @@
       });
     });
     updateChecklistBadges();
+    linkifyGuidelinesDOM(container);
   }
 
   function renderSupplies() {
