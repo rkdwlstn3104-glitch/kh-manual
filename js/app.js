@@ -1,0 +1,758 @@
+(function () {
+  const D = window.MANUAL_DATA;
+
+  const SLIDES = [
+    { id: "cover", group: "개요", title: "표지 & 퀵 내비게이션", ref: "종합 매뉴얼" },
+    { id: "committee", group: "1. 운영 거버넌스", title: "운영 위원회 구성 및 역할", ref: "양돌 15-20 / S-46" },
+    { id: "calendar", group: "1. 운영 거버넌스", title: "연간·월간 운영 캘린더", ref: "윤번 및 정기 일정" },
+    { id: "finance", group: "1. 운영 거버넌스", title: "재정 및 지출 결의 기준", ref: "S-42 / S-46" },
+    { id: "cleaning", group: "2. 청소·유지보수", title: "집회 전·후 청소 지침", ref: "한/중 전환 지원" },
+    { id: "waxing", group: "2. 청소·유지보수", title: "바닥 왁스 작업 가이드", ref: "6단계 표준 절차" },
+    { id: "waste", group: "2. 청소·유지보수", title: "쓰레기 분리배출 요령", ref: "부천시 배출 기준" },
+    { id: "supplies", group: "2. 청소·유지보수", title: "비품 구매 및 연락처", ref: "발주처 / 협력업체" },
+    { id: "safety-general", group: "3. 안전·비상 대응", title: "일반 안전 및 열쇠 관리", ref: "S-288 1~6항" },
+    { id: "usher-timeline", group: "3. 안전·비상 대응", title: "안내인 시간대별 임무", ref: "S-288 7~9항" },
+    { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
+    { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
+    { id: "cyber-accounts", group: "4. IT·사이버 보안", title: "계정 및 패스워드 보안", ref: "S-287 1~8항" },
+    { id: "cyber-network", group: "4. IT·사이버 보안", title: "장비·SW·인터넷 보안", ref: "S-287 9~23항" },
+    { id: "search", group: "부록", title: "통합 검색 및 인쇄 안내", ref: "빠른 찾기" }
+  ];
+
+  let currentIdx = 0;
+  let cleaningLang = "ko";
+  let selectedMonth = new Date().getMonth() + 1;
+  let selectedEmergency = "disturbance";
+  let selectedSupplyCat = "전체";
+
+  const els = {
+    sidebar: document.getElementById("sidebar"),
+    tocList: document.getElementById("tocList"),
+    viewport: document.getElementById("slideViewport"),
+    crumb: document.getElementById("crumb"),
+    counter: document.getElementById("slideCounter"),
+    progress: document.getElementById("progressFill"),
+    prevBtn: document.getElementById("prevBtn"),
+    nextBtn: document.getElementById("nextBtn"),
+    menuToggle: document.getElementById("menuToggle"),
+    sidebarSearch: document.getElementById("sidebarSearch"),
+    printBtn: document.getElementById("printBtn"),
+    resetCheckBtn: document.getElementById("resetCheckBtn"),
+    toast: document.getElementById("toast")
+  };
+
+  function showToast(msg) {
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2000);
+  }
+
+  function copyText(text) {
+    if (!text || text === "-") return;
+    navigator.clipboard?.writeText(text).then(() => showToast(`복사됨: ${text}`));
+  }
+
+  function getSavedChecks() {
+    try {
+      return JSON.parse(localStorage.getItem("kh_manual_checks") || "{}");
+    } catch {
+      return {};
+    }
+  }
+
+  function toggleCheck(key, checked) {
+    const state = getSavedChecks();
+    if (checked) state[key] = true;
+    else delete state[key];
+    localStorage.setItem("kh_manual_checks", JSON.stringify(state));
+  }
+
+  function renderChecklist(items, prefix) {
+    const saved = getSavedChecks();
+    return `<div class="checklist">
+      ${items
+        .map((txt, i) => {
+          const key = `${prefix}_${i}`;
+          const isDone = !!saved[key];
+          return `<label class="check-item ${isDone ? "done" : ""}">
+            <input type="checkbox" data-check-key="${key}" ${isDone ? "checked" : ""} />
+            <span>${txt}</span>
+          </label>`;
+        })
+        .join("")}
+    </div>`;
+  }
+
+  function buildSlidesHTML() {
+    const htmlParts = [];
+
+    // 0. Cover
+    htmlParts.push(`
+      <section class="slide-card" data-slide="cover">
+        <div class="cover-hero">
+          <div style="font-size:12px;font-weight:700;color:#93c5fd;">KINGDOM HALL OPERATIONS MANUAL</div>
+          <h1>${D.meta.title}</h1>
+          <p>${D.meta.subtitle} · ${D.meta.updatedAt}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+            ${D.meta.sources.map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
+          </div>
+        </div>
+        <div class="quick-nav-grid">
+          <button class="quick-btn" data-jump="1">
+            <strong>1. 운영 위원회 & 연간 일정</strong>
+            <span>위원 구성, 월별 윤번(서부/남부/중국어), 지출 결의 한도</span>
+          </button>
+          <button class="quick-btn" data-jump="4">
+            <strong>2. 청소 지침 (한/중) & 유지보수</strong>
+            <span>집회 전·후 체크리스트, 바닥 왁스, 분리배출, 비품·연락처</span>
+          </button>
+          <button class="quick-btn" data-jump="8">
+            <strong>3. 안전 관리 & 비상 대응 (S-288)</strong>
+            <span>열쇠 관리, 안내인 타임라인, 화재·응급·보안 상황 대처</span>
+          </button>
+          <button class="quick-btn" data-jump="12">
+            <strong>4. 사이버 보안 지침 (S-287)</strong>
+            <span>회중별 계정 분리, 패스프레이즈, 와이파이·장비 보안</span>
+          </button>
+        </div>
+        <div class="box box-primary">
+          <h3>사용 팁</h3>
+          <p>키보드 <strong>← / →</strong> 방향키 또는 <strong>스페이스바</strong>로 슬라이드를 이동할 수 있으며, 왼쪽 검색창이나 목차에서 원하는 항목으로 바로 이동할 수 있습니다. 체크리스트 상태는 현재 브라우저에 자동 저장됩니다.</p>
+        </div>
+      </section>
+    `);
+
+    // 1. Committee
+    htmlParts.push(`
+      <section class="slide-card" data-slide="committee">
+        ${slideHead("1. 운영 거버넌스", "운영 위원회 구성 및 역할", "양돌 15-20 / S-46")}
+        <div class="grid-3">
+          ${D.committee.members
+            .map(
+              (m) => `<div class="box box-primary">
+                <div style="font-size:12px;color:var(--primary);font-weight:700;">${m.cong}</div>
+                <div style="font-size:18px;font-weight:800;margin:4px 0;">${m.name}</div>
+                <div style="font-size:13px;color:var(--text-muted);">${m.role}</div>
+              </div>`
+            )
+            .join("")}
+        </div>
+        <div class="grid-2">
+          <div class="box">
+            <h3>핵심 직무 및 책임</h3>
+            <ul class="clean-list">
+              ${D.committee.responsibilities.map((r) => `<li>${r}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="box box-warn">
+            <h3>위원회 결정 범위 밖 (장로의 회 소관)</h3>
+            <ul class="clean-list">
+              ${D.committee.notCommitteeScope.map((r) => `<li>${r}</li>`).join("")}
+            </ul>
+            <p style="margin-top:12px;font-size:13px;">※ <strong>왕국회관 합의서(S-46)</strong>에는 건물 관리, 집회 시간·윤번, 각 회중 부담금, 목표 잔고, 안전 계획(S-288) 준수 동의가 명시되며 봉사 위원회가 서명본을 보관·갱신합니다.</p>
+          </div>
+        </div>
+      </section>
+    `);
+
+    // 2. Calendar
+    htmlParts.push(`
+      <section class="slide-card" data-slide="calendar">
+        ${slideHead("1. 운영 거버넌스", "연간·월간 운영 캘린더", "윤번 및 정기 일정")}
+        <div id="calendarContainer"></div>
+      </section>
+    `);
+
+    // 3. Finance
+    htmlParts.push(`
+      <section class="slide-card" data-slide="finance">
+        ${slideHead("1. 운영 거버넌스", "재정 및 지출 결의 기준", "S-42 / S-46")}
+        <div class="grid-3">
+          ${D.finance.limits
+            .map(
+              (l, idx) => `<div class="box ${idx === 2 ? "box-warn" : "box-primary"}">
+                <div style="font-size:12px;font-weight:700;color:var(--text-muted);">${l.level}</div>
+                <div style="font-size:20px;font-weight:800;margin:6px 0;color:var(--text-main);">${l.amount}</div>
+                <p>${l.note}</p>
+              </div>`
+            )
+            .join("")}
+        </div>
+        <div class="box">
+          <h3>정기 고정비 및 주요 점검 비용</h3>
+          <table class="data-table">
+            <thead><tr><th>항목</th><th>주기 / 납부일</th><th>금액 / 비고</th></tr></thead>
+            <tbody>
+              ${D.finance.fixedCosts
+                .map((f) => `<tr><td><strong>${f.item}</strong></td><td>${f.cycle}</td><td>${f.cost}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `);
+
+    // 4. Cleaning (KR/CN toggle)
+    htmlParts.push(`
+      <section class="slide-card" data-slide="cleaning">
+        ${slideHead("2. 청소·유지보수", "집회 전·후 청소 지침", "한/중 전환 지원")}
+        <div id="cleaningContainer"></div>
+      </section>
+    `);
+
+    // 5. Floor Waxing
+    htmlParts.push(`
+      <section class="slide-card" data-slide="waxing">
+        ${slideHead("2. 청소·유지보수", "바닥 왁스 작업 가이드", "6단계 표준 절차")}
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          ${D.waxingSteps
+            .map(
+              (w) => `<div class="step-row">
+                <div class="step-badge">${w.step}</div>
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--primary);">${w.phase}</div>
+                  <div style="font-size:14px;color:var(--text-main);margin-top:2px;">${w.text}</div>
+                </div>
+              </div>`
+            )
+            .join("")}
+        </div>
+        <div class="box box-accent">
+          <h3>사용 자재 요약</h3>
+          <p><strong>중성세제:</strong> 트래픽 3.75L 다목적 중성 세제 (물과 100:1 희석) · <strong>바닥 왁스:</strong> [이누데코] 포리왁스R 18.7L (PVC 바닥재 코팅) · <strong>도구:</strong> 왁스용 대걸레 2개, 청소용 대걸레 2개, 짤순이(탈수기), (선택) 회전 기계</p>
+        </div>
+      </section>
+    `);
+
+    // 6. Waste
+    htmlParts.push(`
+      <section class="slide-card" data-slide="waste">
+        ${slideHead("2. 청소·유지보수", "쓰레기 분리배출 요령", "부천시 배출 기준")}
+        <div class="grid-3">
+          ${D.wasteRules
+            .map(
+              (w) => `<div class="box">
+                <h3>${w.type}</h3>
+                <ul class="clean-list">
+                  <li><strong>수거일:</strong> ${w.days}</li>
+                  <li><strong>배출시간:</strong> ${w.time}</li>
+                  <li><strong>배출장소:</strong> ${w.place}</li>
+                </ul>
+              </div>`
+            )
+            .join("")}
+        </div>
+        <div class="box box-primary">
+          <h3>핵심 배출 장소 안내</h3>
+          <p>일반/재활용 쓰레기는 <strong>1층 테마프라자 큰길 입구 가로수 뒤</strong>에 배출합니다. 회관 내 쓰레기통이 채워지면 즉시 배출하고 새 쓰레기봉투(50L)로 교체해 주세요.</p>
+        </div>
+      </section>
+    `);
+
+    // 7. Supplies & Contacts
+    htmlParts.push(`
+      <section class="slide-card" data-slide="supplies">
+        ${slideHead("2. 청소·유지보수", "비품 구매 목록 및 연락처", "발주처 / 협력업체")}
+        <div id="suppliesContainer"></div>
+      </section>
+    `);
+
+    // 8. Safety General
+    htmlParts.push(`
+      <section class="slide-card" data-slide="safety-general">
+        ${slideHead("3. 안전·비상 대응", "일반 안전 및 열쇠/출입 관리", "S-288 1~6항")}
+        <div class="grid-2">
+          <div class="box">
+            <h3>출입구 개방 및 잠금 원칙</h3>
+            <ul class="clean-list">
+              <li>회중 집회 시작 <strong>빠르면 30분 전</strong>부터 출입구 개방 (문을 여는 형제는 출입구 안내인 도착 전까지 수시로 출입 살핌).</li>
+              <li><strong>소규모 사용 시 잠금 유지:</strong> 야외 봉사 모임, 성서 연구, 장로 모임, 청소 시에는 문을 계속 잠가 둠.</li>
+              <li>숭배를 위해 모인 사람들을 보호하는 일을 최우선으로 하며, 안전 사고 위험 행동을 선제적으로 파악.</li>
+            </ul>
+          </div>
+          <div class="box box-primary">
+            <h3>열쇠(번호키) 관리 및 지역 유대</h3>
+            <ul class="clean-list">
+              <li><strong>회중 서기 책임:</strong> 열쇠 지급 시 출입구 안전 관리 계획 훈련 실시, 지급 명단 작성·관리.</li>
+              <li><strong>6개월마다 명단 검토:</strong> 자격 상실 시 즉시 회수 요청, 분실·도난 시 자물쇠/비밀번호 교체 고려.</li>
+              <li>지정된 두 형제가 <strong>연 1회 관할 경찰서</strong>에 연락하여 감사를 표하고 우호적 관계 유지.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    `);
+
+    // 9. Usher Timeline
+    htmlParts.push(`
+      <section class="slide-card" data-slide="usher-timeline">
+        ${slideHead("3. 안전·비상 대응", "안내인 시간대별 임무 타임라인", "S-288 7~9항")}
+        <div class="box" style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width:18%;">시간대</th>
+                <th style="width:41%;">출입구 안내인</th>
+                <th style="width:41%;">청중석 안내인</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${D.usherTimeline
+                .map(
+                  (t) => `<tr>
+                    <td><strong>${t.time}</strong></td>
+                    <td>${t.entrance}</td>
+                    <td>${t.hall}</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn">
+          <p><strong>공통 원칙:</strong> 집회마다 출입구·청중석 안내인을 최소 1명씩 배정하되, 안내인으로 훈련받은 형제 모두가 잠재적 위협을 살피고 대응할 준비를 갖춥니다.</p>
+        </div>
+      </section>
+    `);
+
+    // 10. Emergency Flows
+    htmlParts.push(`
+      <section class="slide-card" data-slide="emergency">
+        ${slideHead("3. 안전·비상 대응", "방해 요인 및 비상 상황 대처", "S-288 10~18항")}
+        <div id="emergencyContainer"></div>
+      </section>
+    `);
+
+    // 11. Safety Review & S-5
+    htmlParts.push(`
+      <section class="slide-card" data-slide="safety-review">
+        ${slideHead("3. 안전·비상 대응", "보고·훈련·연례 점검 및 S-5 양식", "S-288 / S-5")}
+        <div class="grid-2">
+          <div class="box">
+            <h3>사건 보고 및 훈련 (S-288)</h3>
+            <ul class="clean-list">
+              <li><strong>보고 (TO-5i / TO-5):</strong> 심각·지속적 보안 문제 발생 시 즉시 법률부 연락 및 지부 사무실 보고.</li>
+              <li><strong>연간 안전 훈련 (매년 5월):</strong> 장로의 회 조정자 주관으로 S-289 골자를 사용하여 장로·안내인(회중 전체) 훈련.</li>
+              <li><strong>연례 점검:</strong> 연 1회 두 장로를 선정해 주·야간 시설 주변을 직접 돌며 안전 관리 계획 조정 필요성 검토.</li>
+              <li><strong>사고 후 검토:</strong> 안전 사고/위협 발생 시 관련 안내인과 사후 검토 모임 및 인근 회중·순회 감독자 공유.</li>
+            </ul>
+          </div>
+          <div class="box box-primary">
+            <h3>왕국회관 정보 양식 (S-5-KO 3/19)</h3>
+            <ul class="clean-list">
+              <li><strong>용도:</strong> 회관 주소(도로명·GPS 위도/경도), 전화번호, 집회 시간 변경(jw.org 접속 불가 시), 회관 이전·임대·신규 회중 구성 제안을 지부 봉사부에 보고할 때 사용.</li>
+              <li><strong>주의사항:</strong> 필수 항목(회중 번호, 유효 일자, 회중명) 빠짐없이 기재, 다중 홀 건물인 경우 사용 홀 번호(예: 2층 201호)를 비고란에 명시.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    `);
+
+    // 12. Cybersecurity Accounts
+    htmlParts.push(`
+      <section class="slide-card" data-slide="cyber-accounts">
+        ${slideHead("4. IT·사이버 보안", "계정 및 패스워드 보안 원칙", "S-287 1~8항")}
+        <div class="box box-primary">
+          <p>장로의 회는 책임감 있고 믿을 만한 형제를 지정하여 컴퓨터·전화·인터넷 연결 전자 기기 사용을 감독하게 합니다. (화상 회의는 S-179 11-12항 준수)</p>
+        </div>
+        <div class="box">
+          <h3>계정·패스워드 자가 점검 체크리스트</h3>
+          ${renderChecklist(D.cybersecurity.accounts, "cyber_acc")}
+        </div>
+      </section>
+    `);
+
+    // 13. Cybersecurity Network
+    htmlParts.push(`
+      <section class="slide-card" data-slide="cyber-network">
+        ${slideHead("4. IT·사이버 보안", "장비·소프트웨어·인터넷 보안", "S-287 9~23항")}
+        <div class="box">
+          <h3>하드웨어·SW·네트워크 자가 점검 체크리스트</h3>
+          ${renderChecklist(D.cybersecurity.hardwareNetwork, "cyber_net")}
+        </div>
+        <div class="box box-warn">
+          <p><strong>인터넷 사용 원칙:</strong> 좋은 신분의 전도인만 접속 허용, 회중·신권 활동 목적으로만 사용, 부적절한 사이트 접속 시 자격 박탈. 이메일 첨부파일·링크 클릭 전 발신자 반드시 확인.</p>
+        </div>
+      </section>
+    `);
+
+    // 14. Search & Print
+    htmlParts.push(`
+      <section class="slide-card" data-slide="search">
+        ${slideHead("부록", "통합 검색 및 인쇄 안내", "빠른 찾기")}
+        <div class="box">
+          <h3>키워드 통합 검색</h3>
+          <input id="inlineSearchInput" type="text" placeholder="예: 왁스, 정수기, 경찰, 100만원, 물티슈, 패스워드..." style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;margin-top:6px;" />
+        </div>
+        <div id="inlineSearchResults" class="search-results"></div>
+        <div class="box box-primary">
+          <h3>인쇄 / PDF 저장</h3>
+          <p>상단 또는 사이드바의 <strong>전체 인쇄 / PDF</strong> 버튼을 누르면 모든 슬라이드가 종이/PDF 배포용 레이아웃으로 자동 정렬됩니다.</p>
+        </div>
+      </section>
+    `);
+
+    els.viewport.innerHTML = htmlParts.join("");
+  }
+
+  function slideHead(kicker, title, ref) {
+    return `<div class="slide-head">
+      <div>
+        <div class="slide-kicker">${kicker}</div>
+        <h2 class="slide-title">${title}</h2>
+      </div>
+      <span class="slide-ref">${ref}</span>
+    </div>`;
+  }
+
+  function renderCalendar() {
+    const container = document.getElementById("calendarContainer");
+    if (!container) return;
+    const currentData = D.monthlySchedule.find((m) => m.month === selectedMonth);
+    container.innerHTML = `
+      <div class="month-grid">
+        ${D.monthlySchedule
+          .map((m) => {
+            const isSel = m.month === selectedMonth;
+            const hasAudit = [3, 6, 9, 12].includes(m.month);
+            const hasWater = [1, 4, 7, 10].includes(m.month);
+            const hasSpecial = m.month === 5 || m.month === 7;
+            return `<button class="month-cell ${isSel ? "active" : ""}" data-month="${m.month}">
+              <div class="m-num">${m.month}월</div>
+              <div class="m-cong">${m.cong}</div>
+              <div class="m-tags">
+                ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
+                ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
+                ${hasSpecial ? `<span class="tag" style="background:#ede9fe;color:#5b21b6;">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
+              </div>
+            </button>`;
+          })
+          .join("")}
+      </div>
+      <div class="box box-primary" style="margin-top:16px;">
+        <h3>${currentData.month}월 담당 회중: ${currentData.cong}</h3>
+        <ul class="clean-list">
+          ${currentData.tasks.map((t) => `<li>${t}</li>`).join("")}
+        </ul>
+      </div>
+    `;
+    container.querySelectorAll("[data-month]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedMonth = Number(btn.dataset.month);
+        renderCalendar();
+      });
+    });
+  }
+
+  function renderCleaning() {
+    const container = document.getElementById("cleaningContainer");
+    if (!container) return;
+    const c = D.cleaning[cleaningLang];
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div class="pill-group">
+          <button class="pill-btn ${cleaningLang === "ko" ? "active" : ""}" data-lang="ko">한국어 지침</button>
+          <button class="pill-btn ${cleaningLang === "cn" ? "active" : ""}" data-lang="cn">中文指南 (중국어)</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">체크 상태는 브라우저에 저장됩니다</span>
+      </div>
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="box box-primary">
+          <h3>${cleaningLang === "ko" ? "청소 시간" : "清扫时间"}</h3>
+          <ul class="clean-list">${c.timing.map((t) => `<li>${t}</li>`).join("")}</ul>
+        </div>
+        <div class="box">
+          <h3>${cleaningLang === "ko" ? "집회 전 확인" : "聚会前"}</h3>
+          ${renderChecklist(c.before, `clean_before_${cleaningLang}`)}
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="box">
+          <h3>${cleaningLang === "ko" ? "집회 후 청소" : "聚会后"}</h3>
+          ${renderChecklist(c.after, `clean_after_${cleaningLang}`)}
+        </div>
+        <div class="box box-accent">
+          <h3>${cleaningLang === "ko" ? "기타 및 월간 대청소" : "其他与每月大扫除"}</h3>
+          ${renderChecklist(c.monthly, `clean_monthly_${cleaningLang}`)}
+        </div>
+      </div>
+    `;
+    container.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        cleaningLang = btn.dataset.lang;
+        renderCleaning();
+      });
+    });
+  }
+
+  function renderSupplies() {
+    const container = document.getElementById("suppliesContainer");
+    if (!container) return;
+    const cats = ["전체", ...new Set(D.supplies.map((s) => s.category))];
+    const filtered = selectedSupplyCat === "전체" ? D.supplies : D.supplies.filter((s) => s.category === selectedSupplyCat);
+
+    container.innerHTML = `
+      <div class="pill-group" style="margin-bottom:12px;">
+        ${cats
+          .map(
+            (cat) => `<button class="pill-btn ${cat === selectedSupplyCat ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+          )
+          .join("")}
+      </div>
+      <div class="grid-2">
+        <div class="box" style="overflow-x:auto;">
+          <h3>청소·설비 비품 구매 목록</h3>
+          <table class="data-table">
+            <thead><tr><th>품목</th><th>제품명 / 구매처</th></tr></thead>
+            <tbody>
+              ${filtered
+                .map(
+                  (s) => `<tr>
+                    <td><strong>${s.name}</strong><div style="font-size:11px;color:var(--text-light);">${s.category}</div></td>
+                    <td>
+                      ${s.product} (${s.vendor})
+                      ${s.url ? `<div><a href="${s.url}" target="_blank" rel="noopener">구매 링크 열기 ↗</a></div>` : ""}
+                    </td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="box" style="overflow-x:auto;">
+          <h3>담당자 및 협력업체 연락처</h3>
+          <table class="data-table">
+            <thead><tr><th>구분</th><th>담당 / 연락처</th></tr></thead>
+            <tbody>
+              ${D.contacts
+                .map(
+                  (c) => `<tr>
+                    <td><strong>${c.role}</strong><div style="font-size:11px;color:var(--text-light);">${c.org}</div></td>
+                    <td>
+                      ${c.name}
+                      ${
+                        c.phone !== "-"
+                          ? `<div><a href="tel:${c.phone}">${c.phone}</a><button class="copy-btn" data-copy="${c.phone}">복사</button></div>`
+                          : ""
+                      }
+                    </td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+    container.querySelectorAll("[data-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedSupplyCat = btn.dataset.cat;
+        renderSupplies();
+      });
+    });
+  }
+
+  function renderEmergency() {
+    const container = document.getElementById("emergencyContainer");
+    if (!container) return;
+    const keys = Object.keys(D.emergencyFlows);
+    const active = D.emergencyFlows[selectedEmergency];
+
+    container.innerHTML = `
+      <div class="pill-group" style="margin-bottom:14px;">
+        ${keys
+          .map(
+            (k) => `<button class="pill-btn ${k === selectedEmergency ? "active" : ""}" data-em="${k}">${D.emergencyFlows[k].title}</button>`
+          )
+          .join("")}
+      </div>
+      <div class="box box-${active.level}">
+        <h3>${active.title} 대응 절차</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;">
+          ${active.steps
+            .map(
+              (st, idx) => `<div class="step-row">
+                <div class="step-badge">${idx + 1}</div>
+                <div style="font-size:14px;color:var(--text-main);">${st}</div>
+              </div>`
+            )
+            .join("")}
+        </div>
+      </div>
+    `;
+    container.querySelectorAll("[data-em]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedEmergency = btn.dataset.em;
+        renderEmergency();
+      });
+    });
+  }
+
+  function renderTOC() {
+    let lastGroup = "";
+    els.tocList.innerHTML = SLIDES.map((s, idx) => {
+      let groupHTML = "";
+      if (s.group !== lastGroup) {
+        lastGroup = s.group;
+        groupHTML = `<div class="toc-group-label">${s.group}</div>`;
+      }
+      return `${groupHTML}<button class="toc-item ${idx === currentIdx ? "active" : ""}" data-idx="${idx}">
+        <span class="toc-num">${String(idx + 1).padStart(2, "0")}</span>
+        <span>${s.title}</span>
+      </button>`;
+    }).join("");
+
+    els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        goTo(Number(btn.dataset.idx));
+        els.sidebar.classList.remove("open");
+      });
+    });
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= SLIDES.length) return;
+    currentIdx = idx;
+    const cards = els.viewport.querySelectorAll(".slide-card");
+    cards.forEach((c, i) => c.classList.toggle("active", i === currentIdx));
+
+    const meta = SLIDES[currentIdx];
+    els.crumb.innerHTML = `${meta.group} &rsaquo; <strong>${meta.title}</strong>`;
+    els.counter.textContent = `${currentIdx + 1} / ${SLIDES.length}`;
+    els.progress.style.width = `${((currentIdx + 1) / SLIDES.length) * 100}%`;
+    els.prevBtn.disabled = currentIdx === 0;
+    els.nextBtn.disabled = currentIdx === SLIDES.length - 1;
+
+    els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.idx) === currentIdx);
+    });
+    els.viewport.scrollTop = 0;
+    history.replaceState(null, "", `#${meta.id}`);
+  }
+
+  function runSearch(query) {
+    const q = query.trim().toLowerCase();
+    const resBox = document.getElementById("inlineSearchResults");
+    if (!resBox) return;
+    if (!q) {
+      resBox.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">검색어를 입력하면 일치하는 슬라이드를 표시합니다.</p>`;
+      return;
+    }
+    const cards = els.viewport.querySelectorAll(".slide-card");
+    const hits = [];
+    cards.forEach((card, idx) => {
+      const text = card.innerText.replace(/\s+/g, " ");
+      const pos = text.toLowerCase().indexOf(q);
+      if (pos !== -1) {
+        const start = Math.max(0, pos - 35);
+        const snippet = text.slice(start, pos + 90);
+        hits.push({ idx, title: SLIDES[idx].title, group: SLIDES[idx].group, snippet });
+      }
+    });
+    if (!hits.length) {
+      resBox.innerHTML = `<div class="box">검색 결과가 없습니다.</div>`;
+      return;
+    }
+    resBox.innerHTML = hits
+      .map(
+        (h) => `<button class="search-hit" data-jump="${h.idx}">
+          <div style="font-size:12px;color:var(--primary);font-weight:700;">${h.group}</div>
+          <div style="font-size:15px;font-weight:700;margin:2px 0;">${h.title}</div>
+          <div style="font-size:13px;color:var(--text-muted);">...${h.snippet}...</div>
+        </button>`
+      )
+      .join("");
+  }
+
+  function bindGlobalEvents() {
+    els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
+    els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
+    els.menuToggle.addEventListener("click", () => els.sidebar.classList.toggle("open"));
+    els.printBtn.addEventListener("click", () => window.print());
+
+    els.resetCheckBtn.addEventListener("click", () => {
+      localStorage.removeItem("kh_manual_checks");
+      buildSlidesHTML();
+      renderCalendar();
+      renderCleaning();
+      renderSupplies();
+      renderEmergency();
+      goTo(currentIdx);
+      showToast("체크리스트를 초기화했습니다.");
+    });
+
+    els.sidebarSearch.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        goTo(SLIDES.length - 1);
+        const input = document.getElementById("inlineSearchInput");
+        if (input) {
+          input.value = els.sidebarSearch.value;
+          runSearch(input.value);
+        }
+        els.sidebar.classList.remove("open");
+      }
+    });
+
+    document.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "inlineSearchInput") {
+        runSearch(e.target.value);
+      }
+    });
+
+    document.addEventListener("click", (e) => {
+      const jumpBtn = e.target.closest("[data-jump]");
+      if (jumpBtn) goTo(Number(jumpBtn.dataset.jump));
+
+      const copyBtn = e.target.closest("[data-copy]");
+      if (copyBtn) copyText(copyBtn.dataset.copy);
+    });
+
+    document.addEventListener("change", (e) => {
+      if (e.target && e.target.matches("[data-check-key]")) {
+        const key = e.target.dataset.checkKey;
+        toggleCheck(key, e.target.checked);
+        e.target.closest(".check-item")?.classList.toggle("done", e.target.checked);
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+      if (e.key === "ArrowRight" || e.key === " ") {
+        e.preventDefault();
+        goTo(currentIdx + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(currentIdx - 1);
+      }
+    });
+
+    let touchStartX = 0;
+    els.viewport.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    els.viewport.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 65) {
+        if (diff < 0) goTo(currentIdx + 1);
+        else goTo(currentIdx - 1);
+      }
+    }, { passive: true });
+  }
+
+  function init() {
+    renderTOC();
+    buildSlidesHTML();
+    renderCalendar();
+    renderCleaning();
+    renderSupplies();
+    renderEmergency();
+    bindGlobalEvents();
+
+    const hashId = location.hash.replace("#", "");
+    const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
+    goTo(hashIdx >= 0 ? hashIdx : 0);
+    runSearch("");
+  }
+
+  init();
+})();

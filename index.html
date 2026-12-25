@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>왕국회관 운영 매뉴얼 | 부천중동서부·중동남부·중국어</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-badge">OPERATIONS MANUAL</div>
+        <div class="sidebar-title">왕국회관 운영 매뉴얼</div>
+        <div class="sidebar-sub">부천중동서부 · 중동남부 · 중국어</div>
+      </div>
+
+      <div class="sidebar-search">
+        <input id="sidebarSearch" type="text" placeholder="검색어 입력 후 Enter..." />
+      </div>
+
+      <nav class="toc-list" id="tocList" aria-label="슬라이드 목차"></nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-dark" id="printBtn" type="button">전체 인쇄 / PDF</button>
+        <button class="btn-dark" id="resetCheckBtn" type="button">체크 초기화</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" type="button">☰ 목차</button>
+          <div class="crumb" id="crumb">개요 &rsaquo; <strong>표지</strong></div>
+        </div>
+        <div class="topbar-right">
+          <button class="nav-pill" id="prevBtn" type="button">← 이전</button>
+          <span class="slide-counter" id="slideCounter">1 / 15</span>
+          <button class="nav-pill" id="nextBtn" type="button">다음 →</button>
+        </div>
+      </header>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <main class="slide-viewport" id="slideViewport"></main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
