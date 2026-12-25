@@ -184,8 +184,12 @@
             <ul class="clean-list">
               ${D.committee.notCommitteeScope.map((r) => `<li>${r}</li>`).join("")}
             </ul>
-            <p style="margin-top:12px;font-size:13px;">※ <strong>왕국회관 합의서(S-46)</strong>에는 건물 관리, 집회 시간·윤번, 각 회중 부담금, 목표 잔고, 안전 계획(S-288) 준수 동의가 명시되며 봉사 위원회가 서명본을 보관·갱신합니다.</p>
+            <p style="margin-top:12px;font-size:13px;">※ <strong>20항 지침:</strong> 공동 사용 회중 장로의 회는 아래 합의서(S-46) 항목을 기록·서명 보관하고 최신 결정에 맞게 갱신해야 합니다.</p>
           </div>
+        </div>
+        <div class="box" data-checklist-group>
+          <h3>20항 · 왕국회관 합의서(S-46) 필수 관리 항목 <span class="check-badge">0 / 0</span></h3>
+          ${renderChecklist(D.committee.agreementChecklist, "s46_item20")}
         </div>
       </section>
     `);
@@ -220,6 +224,17 @@
             <tbody>
               ${D.finance.fixedCosts
                 .map((f) => `<tr><td><strong>${f.item}</strong></td><td>${f.cycle}</td><td>${f.cost}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-accent" style="overflow-x:auto;">
+          <h3>회중별 집회 시간·윤번 및 월 헌금액 (S-46 합의서 연동)</h3>
+          <table class="data-table">
+            <thead><tr><th>회중명</th><th>평일 집회</th><th>주말 집회</th><th>월 헌금액</th></tr></thead>
+            <tbody>
+              ${D.committee.agreementSummary
+                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.weekday}</td><td>${a.weekend}</td><td>${a.contribution}</td></tr>`)
                 .join("")}
             </tbody>
           </table>
