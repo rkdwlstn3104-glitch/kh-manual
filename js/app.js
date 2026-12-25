@@ -2,20 +2,20 @@
   const D = window.MANUAL_DATA;
 
   const SLIDES = [
-    { id: "cover", group: "개요", title: "표지 & 이번 달 당번", ref: "종합 매뉴얼" },
-    { id: "committee", group: "1. 운영 거버넌스", title: "운영 위원회 구성 및 역할", ref: "양돌 15-20 / S-46" },
-    { id: "calendar", group: "1. 운영 거버넌스", title: "연간·월간 운영 캘린더", ref: "윤번 및 정기 일정" },
-    { id: "finance", group: "1. 운영 거버넌스", title: "재정 및 지출 결의 기준", ref: "S-42 / S-46" },
-    { id: "cleaning", group: "2. 청소·유지보수", title: "집회 전·후 청소 지침", ref: "한/중 전환 지원" },
-    { id: "waxing", group: "2. 청소·유지보수", title: "바닥 왁스 작업 가이드", ref: "6단계 표준 절차" },
-    { id: "waste", group: "2. 청소·유지보수", title: "쓰레기 분리배출 요령", ref: "부천시 배출 기준" },
-    { id: "supplies", group: "2. 청소·유지보수", title: "비품 구매 및 연락처", ref: "발주처 / 협력업체" },
-    { id: "assets", group: "2. 청소·유지보수", title: "주요 자산 및 A/S 업체", ref: "설비 / 유지보수" },
-    { id: "safety-general", group: "3. 안전·비상 대응", title: "일반 안전 및 열쇠 관리", ref: "S-288 1~6항" },
-    { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
-    { id: "safety-review", group: "3. 안전·비상 대응", title: "사고 보고(TO-5i) 및 회관 정보(S-5)", ref: "TO-5i / TO-5 / S-5" },
-    { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" },
-    { id: "guidelines", group: "부록", title: "근거 지침 및 보관 서류 목록", ref: "지침 / 서류 보관" }
+    { id: "cover", icon: "🏠", group: "기본 · 체계", title: "표지 & 이번 달 당번", ref: "종합 매뉴얼" },
+    { id: "committee", icon: "👥", group: "기본 · 체계", title: "운영 위원회 · 합의서", ref: "양돌 15-20 / S-46" },
+    { id: "calendar", icon: "📅", group: "기본 · 체계", title: "연간 캘린더 · 점검", ref: "윤번 및 정기 일정" },
+    { id: "finance", icon: "💳", group: "기본 · 체계", title: "재정 · 지출 기준", ref: "S-42b / S-46" },
+    { id: "cleaning", icon: "🧹", group: "청소 · 시설 관리", title: "집회 전·후 청소", ref: "한/중 전환 지원" },
+    { id: "waxing", icon: "✨", group: "청소 · 시설 관리", title: "바닥 왁스 가이드", ref: "6단계 표준 절차" },
+    { id: "waste", icon: "♻️", group: "청소 · 시설 관리", title: "쓰레기 분리배출", ref: "부천시 배출 기준" },
+    { id: "supplies", icon: "🛒", group: "청소 · 시설 관리", title: "비품 구매 · 연락처", ref: "발주처 / 협력업체" },
+    { id: "assets", icon: "🧰", group: "청소 · 시설 관리", title: "주요 자산 · A/S", ref: "설비 / 유지보수" },
+    { id: "safety-general", icon: "🔐", group: "안전 · 보안 · 부록", title: "일반 안전 · 열쇠", ref: "S-288 1~6항" },
+    { id: "emergency", icon: "🚨", group: "안전 · 보안 · 부록", title: "방해 · 비상 대응", ref: "S-288 10~18항" },
+    { id: "safety-review", icon: "📋", group: "안전 · 보안 · 부록", title: "사고 보고 · S-5", ref: "TO-5i / TO-5 / S-5" },
+    { id: "cybersecurity", icon: "🛡️", group: "안전 · 보안 · 부록", title: "사이버 보안 지침", ref: "S-287 1~23항" },
+    { id: "guidelines", icon: "📚", group: "안전 · 보안 · 부록", title: "근거 지침 · 서류철", ref: "지침 / 서류 보관" }
   ];
 
   let currentIdx = 0;
@@ -1094,6 +1094,7 @@
       }
       return `${groupHTML}<button class="toc-item ${idx === currentIdx ? "active" : ""}" data-idx="${idx}">
         <span class="toc-num">${String(idx + 1).padStart(2, "0")}</span>
+        <span class="toc-icon">${s.icon || "📄"}</span>
         <span>${s.title}</span>
       </button>`;
     }).join("");
@@ -1177,11 +1178,7 @@
 
   function updateMenuToggleLabel() {
     if (!els.menuToggle) return;
-    const isMobile = window.innerWidth <= 960;
-    const isOpen = isMobile
-      ? els.sidebar.classList.contains("open")
-      : !els.appShell.classList.contains("sidebar-collapsed");
-    els.menuToggle.textContent = isOpen ? "✕ 목차" : "☰ 목차";
+    els.menuToggle.textContent = "☰";
   }
 
   function toggleSidebarMenu() {
