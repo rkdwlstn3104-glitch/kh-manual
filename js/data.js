@@ -17,7 +17,7 @@ window.MANUAL_DATA = {
 
   googleSheets: {
     // 구글 시트를 만든 뒤 시트 ID(/d/아이디/edit)를 여기에 입력하고 푸시하면 모든 사용자에게 자동 적용됩니다.
-    spreadsheetId: "",
+    spreadsheetId: "1KNHQVEpnnrbUJ6JVof4HynXoSjTMSPPYPrYS7ttd7Qk",
     tabs: {
       meetings: "집회시간_윤번",
       rotation: "윤번설정",
