@@ -49,7 +49,6 @@
     backBtn: document.getElementById("backBtn"),
     sosBtn: document.getElementById("sosBtn"),
     fontBtn: document.getElementById("fontBtn"),
-    presentBtn: document.getElementById("presentBtn"),
     menuToggle: document.getElementById("menuToggle"),
     sidebarCloseBtn: document.getElementById("sidebarCloseBtn"),
     sidebarSearch: document.getElementById("sidebarSearch"),
@@ -1430,7 +1429,9 @@
 
   function togglePresentMode() {
     const active = els.appShell.classList.toggle("present-mode");
-    els.presentBtn.textContent = active ? "목차 보기" : "발표 모드";
+    if (els.presentBtn) {
+      els.presentBtn.textContent = active ? "목차 보기" : "발표 모드";
+    }
     if (active && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       document.documentElement.requestFullscreen().catch(() => {});
     } else if (!active && document.fullscreenElement) {
@@ -1490,7 +1491,6 @@
       localStorage.setItem("kh_font_large", isFontLarge ? "1" : "0");
       applyFontMode();
     });
-    els.presentBtn?.addEventListener("click", togglePresentMode);
     els.menuToggle?.addEventListener("click", toggleSidebarMenu);
     els.sidebarCloseBtn?.addEventListener("click", closeSidebarMenu);
     els.sidebarBackdrop?.addEventListener("click", closeSidebarMenu);
