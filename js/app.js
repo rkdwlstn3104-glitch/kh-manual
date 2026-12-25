@@ -571,8 +571,7 @@
             .join("")}
         </div>
         <div class="box box-accent">
-          <h3>사용 자재 요약</h3>
-          <p><strong>중성세제:</strong> 트래픽 3.75L 다목적 중성 세제 (물과 100:1 희석) · <strong>바닥 왁스:</strong> [이누데코] 포리왁스R 18.7L (PVC 바닥재 코팅) · <strong>도구:</strong> 왁스용 대걸레 2개, 청소용 대걸레 2개, 짤순이(탈수기), (선택) 회전 기계</p>
+          <p><strong>사용 자재 안내:</strong> 중성세제(100:1)·바닥 왁스·대걸레·짤순이의 제품명 및 구매 링크는 <button type="button" class="g-link" data-jump="7">8번 비품 구매 목록</button>을 참조하세요.</p>
         </div>
       </section>
     `);
@@ -634,10 +633,11 @@
           <div class="box box-primary">
             <h3>열쇠(번호키) 관리 및 지역 유대 (S-288 3·5항)</h3>
             <ul class="clean-list">
-              <li><strong>회중 서기 책임:</strong> 열쇠 지급 시 출입구 안전 관리 계획 훈련 실시, 지급 명단 작성·관리 (S-288 3항).</li>
-              <li><strong>6개월마다 명단 검토:</strong> 자격 상실 시 즉시 회수 요청, 분실·도난 시 자물쇠/비밀번호 교체 고려 (S-288 3항).</li>
-              <li>지정된 두 형제가 <strong>연 1회 관할 경찰서</strong>에 연락하여 감사를 표하고 우호적 관계 유지 (S-288 5항).</li>
+              <li><strong>회중 서기 책임:</strong> 열쇠 지급 시 출입구 안전 관리 계획 훈련 실시 및 지급 명단 작성·관리 (S-288 3항).</li>
+              <li><strong>이상 시 즉시 조치:</strong> 자격 상실 시 즉시 회수 요청, 분실·도난 시 자물쇠/비밀번호 교체 고려 (S-288 3항).</li>
+              <li><strong>지역 유대:</strong> 공동 지정된 두 형제가 관할 경찰서에 감사 표시 및 우호적 관계 유지 (S-288 5항).</li>
             </ul>
+            <p style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">※ 정기 점검 주기(6개월·연 1회)는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
           </div>
         </div>
       </section>
@@ -702,13 +702,14 @@
         <div class="box box-accent" style="overflow-x:auto;">
           <h3>🗂️ 회중 · 운영위 필수 보관 서류 목록 (${D.guidelines.archiveDocs.length}종)</h3>
           <table class="data-table">
-            <thead><tr><th>보관 서류 / 기록</th><th>보관 주체 · 위치</th><th>갱신 / 점검 주기</th><th>근거</th></tr></thead>
+            <thead><tr><th>보관 서류 / 기록</th><th>보관 주체 · 위치</th><th>근거</th></tr></thead>
             <tbody>
               ${D.guidelines.archiveDocs
-                .map((a) => `<tr><td><strong>${a.doc}</strong></td><td>${a.holder}</td><td>${a.cycle}</td><td>${a.ref}</td></tr>`)
+                .map((a) => `<tr><td><strong>${a.doc}</strong></td><td>${a.holder}</td><td>${a.ref}</td></tr>`)
                 .join("")}
             </tbody>
           </table>
+          <p style="margin-top:8px;font-size:12.5px;color:var(--text-muted);">※ 각 서류의 상세 점검 주기는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
         </div>
         <div class="box box-primary" style="overflow-x:auto;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
