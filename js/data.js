@@ -151,7 +151,7 @@ window.MANUAL_DATA = {
   ],
 
   inspectionLogs: [
-    { date: "2026-12-20", cycle: "분기", item: "4분기 운영위 회계 검사 (S-42)", inspector: "3개 회중 운영위", result: "양호", note: "예시 데이터 — 시트에서 실제 기록 관리" }
+    { date: "2026-12-20", cycle: "분기", cong: "3개 회중 공동", item: "4분기 운영위 회계 검사 (S-42)", inspector: "3개 회중 운영위", result: "양호", note: "예시 데이터 — 시트에서 실제 기록 관리" }
   ],
 
   cleaning: {

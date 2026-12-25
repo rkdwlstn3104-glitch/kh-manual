@@ -197,13 +197,16 @@
     }
 
     if (results[5].status === "fulfilled" && results[5].value.length > 1) {
+      const headers = results[5].value[0].map((h) => h.trim());
+      const hasCong = headers.includes("점검회중");
       D.inspectionLogs = results[5].value.slice(1).map((r) => ({
         date: r[0] || "-",
         cycle: r[1] || "-",
-        item: r[2] || "",
-        inspector: r[3] || "-",
-        result: r[4] || "-",
-        note: r[5] || ""
+        cong: hasCong ? (r[2] || "-") : "-",
+        item: r[hasCong ? 3 : 2] || "",
+        inspector: r[hasCong ? 4 : 3] || "-",
+        result: r[hasCong ? 5 : 4] || "-",
+        note: r[hasCong ? 6 : 5] || ""
       }));
       updatedCount++;
     }
@@ -725,6 +728,7 @@
             <tr>
               <th>점검일자</th>
               <th>주기</th>
+              <th>점검회중</th>
               <th>점검 항목</th>
               <th>점검자</th>
               <th>결과</th>
@@ -737,6 +741,7 @@
                 (log) => `<tr>
                   <td style="white-space:nowrap;">${log.date}</td>
                   <td><span class="tag">${log.cycle}</span></td>
+                  <td style="white-space:nowrap;">${log.cong || "-"}</td>
                   <td><strong>${log.item}</strong></td>
                   <td style="white-space:nowrap;">${log.inspector}</td>
                   <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
