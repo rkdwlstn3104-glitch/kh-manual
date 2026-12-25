@@ -52,8 +52,6 @@
     sidebarSearch: document.getElementById("sidebarSearch"),
     liveSearchResults: document.getElementById("liveSearchResults"),
     printBtn: document.getElementById("printBtn"),
-    resetCheckBtn: document.getElementById("resetCheckBtn"),
-    sheetsBtn: document.getElementById("sheetsBtn"),
     sheetsModal: document.getElementById("sheetsModal"),
     closeSheetsModal: document.getElementById("closeSheetsModal"),
     sheetUrlInput: document.getElementById("sheetUrlInput"),
@@ -642,8 +640,9 @@
             ${renderChecklist(D.cybersecurity.hardwareNetwork, "cyber_net")}
           </div>
         </div>
-        <div class="box box-warn">
+        <div class="box box-warn" style="margin-top:14px;">
           <p><strong>인터넷 사용 원칙 (S-287 8·14~15항):</strong> 좋은 신분의 전도인만 접속 허용, 회중·신권 활동 목적으로만 사용, 부적절한 사이트 접속 시 자격 박탈. 화상 회의(Zoom 등)는 <strong>S-179 11-12항</strong>을 따르며, 이메일 첨부파일·링크 클릭 전 발신자 반드시 확인.</p>
+          <div style="margin-top:10px;"><button type="button" class="nav-pill" data-reset-checks>🔄 이 브라우저의 체크리스트 초기화</button></div>
         </div>
       </section>
     `);
@@ -797,6 +796,15 @@
           </table>
         </div>`
       }
+      <div class="box" style="margin-top:14px;">
+        <div class="flex-between">
+          <div>
+            <strong>⚙️ 관리자 · 데이터 원본 설정</strong>
+            <div class="muted-xs">현재 기본 Google 시트가 자동 연동 중입니다. 다른 시트로 교체 테스트할 때만 사용하세요.</div>
+          </div>
+          <button type="button" class="nav-pill" data-open-sheets>다른 구글 시트 연결</button>
+        </div>
+      </div>
     `;
     container.querySelectorAll("[data-g-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -846,7 +854,13 @@
         </div>`
           : `
         <div class="box" data-checklist-group>
-          <h3>정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시) <span class="check-badge">0 / 0</span></h3>
+          <div class="flex-between" style="margin-bottom:8px;">
+            <h3 style="margin-bottom:0;">정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시)</h3>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="check-badge">0 / 0</span>
+              <button type="button" class="copy-btn" data-reset-checks>체크 초기화</button>
+            </div>
+          </div>
           ${renderChecklist(D.periodicChecklist, "periodic_audit")}
         </div>
         <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
@@ -911,7 +925,10 @@
           <button class="pill-btn ${cleaningLang === "ko" ? "active" : ""}" data-lang="ko">한국어 지침</button>
           <button class="pill-btn ${cleaningLang === "cn" ? "active" : ""}" data-lang="cn">中文指南 (중국어)</button>
         </div>
-        <span style="font-size:12px;color:var(--text-muted);">체크 상태는 브라우저에 자동 저장됩니다</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--text-muted);">체크 상태는 브라우저에 자동 저장됩니다</span>
+          <button type="button" class="copy-btn" data-reset-checks>체크 초기화</button>
+        </div>
       </div>
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="box box-primary">
@@ -1238,14 +1255,7 @@
     updateMenuToggleLabel();
     els.printBtn?.addEventListener("click", () => window.print());
 
-    els.sheetsBtn.addEventListener("click", () => {
-      const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
-      els.sheetUrlInput.value = savedId;
-      els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
-      els.sheetsModal.hidden = false;
-    });
-
-    els.closeSheetsModal.addEventListener("click", () => {
+    els.closeSheetsModal?.addEventListener("click", () => {
       els.sheetsModal.hidden = true;
     });
 
@@ -1279,23 +1289,32 @@
       showToast("시트 연동 해제됨");
     });
 
-    els.resetCheckBtn.addEventListener("click", () => {
-      localStorage.removeItem("kh_manual_checks");
-      buildSlidesHTML();
-      renderCalendar();
-      renderFinance();
-      renderCleaning();
-      renderSupplies();
-      renderAssets();
-      renderEmergency();
-      renderGuidelines();
-      goTo(currentIdx);
-      showToast("체크리스트를 초기화했습니다.");
-    });
-
-    els.sidebarSearch.addEventListener("input", (e) => runLiveSearch(e.target.value));
+    els.sidebarSearch?.addEventListener("input", (e) => runLiveSearch(e.target.value));
 
     document.addEventListener("click", (e) => {
+      const resetBtn = e.target.closest("[data-reset-checks]");
+      if (resetBtn) {
+        localStorage.removeItem("kh_manual_checks");
+        buildSlidesHTML();
+        renderCalendar();
+        renderFinance();
+        renderCleaning();
+        renderSupplies();
+        renderAssets();
+        renderEmergency();
+        renderGuidelines();
+        goTo(currentIdx);
+        showToast("체크리스트를 초기화했습니다.");
+      }
+
+      const openSheetsBtn = e.target.closest("[data-open-sheets]");
+      if (openSheetsBtn) {
+        const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+        els.sheetUrlInput.value = savedId;
+        els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
+        els.sheetsModal.hidden = false;
+      }
+
       const jumpBtn = e.target.closest("[data-jump]");
       if (jumpBtn) {
         goTo(Number(jumpBtn.dataset.jump));

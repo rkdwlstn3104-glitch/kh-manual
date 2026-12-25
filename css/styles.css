@@ -1336,3 +1336,9 @@ body.font-large .guideline-sec p {
 .cover-hero .g-link:hover {
   color: #ffffff;
 }
+
+@media (max-width: 720px) {
+  .topbar-right #printBtn {
+    display: none;
+  }
+}
