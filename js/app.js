@@ -15,7 +15,8 @@
     { id: "usher-timeline", group: "3. 안전·비상 대응", title: "안내인 시간대별 임무", ref: "S-288 7~9항" },
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
-    { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" }
+    { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" },
+    { id: "guidelines", group: "부록", title: "근거 지침 및 미보유 목록", ref: "포함 / 추가 확보 필요" }
   ];
 
   let currentIdx = 0;
@@ -611,6 +612,35 @@
         </div>
         <div class="box box-warn">
           <p><strong>인터넷 사용 원칙:</strong> 좋은 신분의 전도인만 접속 허용, 회중·신권 활동 목적으로만 사용, 부적절한 사이트 접속 시 자격 박탈. 이메일 첨부파일·링크 클릭 전 발신자 반드시 확인.</p>
+        </div>
+      </section>
+    `);
+
+    // 14. Guidelines (Included vs Missing)
+    htmlParts.push(`
+      <section class="slide-card" data-slide="guidelines">
+        ${slideHead("부록", "근거 지침 현황 및 미보유 목록", "문서 관리")}
+        <div class="box box-primary" style="overflow-x:auto;">
+          <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종)</h3>
+          <table class="data-table">
+            <thead><tr><th>문서명 / 번호</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
+            <tbody>
+              ${D.guidelines.included
+                .map((g) => `<tr><td><strong>${g.code}</strong></td><td>${g.ver}</td><td>${g.desc}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+        <div class="box box-warn" style="overflow-x:auto;">
+          <h3>📋 본문에 인용되었으나 현재 없는 지침 목록 (${D.guidelines.missing.length}종)</h3>
+          <table class="data-table">
+            <thead><tr><th>문서 번호</th><th>지침 / 양식명</th><th>인용 위치</th><th>확보 및 활용 목적</th></tr></thead>
+            <tbody>
+              ${D.guidelines.missing
+                .map((m) => `<tr><td><strong>${m.code}</strong></td><td>${m.name}</td><td>${m.ref}</td><td>${m.note}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
         </div>
       </section>
     `);
