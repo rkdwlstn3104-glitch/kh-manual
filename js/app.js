@@ -825,7 +825,7 @@
     container.innerHTML = `
       <div class="pill-group" style="margin-bottom:14px;">
         <button class="pill-btn ${guidelineTab === "archive" ? "active" : ""}" data-g-tab="archive">🗂️ 보관 서류 목록 (${D.guidelines.archiveDocs.length})</button>
-        <button class="pill-btn ${guidelineTab === "docs" ? "active" : ""}" data-g-tab="docs">📚 근거 지침 (보유 ${D.guidelines.included.length} · 미보유 ${D.guidelines.missing.length})</button>
+        <button class="pill-btn ${guidelineTab === "docs" ? "active" : ""}" data-g-tab="docs">📚 근거 지침 (${D.guidelines.included.length}종)</button>
       </div>
       ${
         guidelineTab === "archive"
@@ -843,7 +843,7 @@
           <p class="muted-xs" style="margin-top:8px;">※ 각 서류의 상세 점검 주기는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
         </div>`
           : `
-        <div class="box box-accent" style="overflow-x:auto;margin-bottom:14px;">
+        <div class="box box-accent" style="overflow-x:auto;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
           <table class="data-table">
             <thead><tr><th>문서명</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
@@ -856,17 +856,6 @@
                     <td>${g.desc}</td>
                   </tr>`
                 )
-                .join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="box box-warn" style="overflow-x:auto;">
-          <h3>📋 본문에 인용되었으나 현재 없는 지침 목록 (${D.guidelines.missing.length}종)</h3>
-          <table class="data-table">
-            <thead><tr><th>문서 번호</th><th>지침 / 양식명</th><th>인용 위치</th><th>확보 및 활용 목적</th></tr></thead>
-            <tbody>
-              ${D.guidelines.missing
-                .map((m) => `<tr><td style="white-space:nowrap;"><strong>${m.code}</strong></td><td>${m.name}</td><td style="white-space:nowrap;">${m.ref}</td><td>${m.note}</td></tr>`)
                 .join("")}
             </tbody>
           </table>
