@@ -13,7 +13,7 @@
     { id: "assets", group: "2. 청소·유지보수", title: "주요 자산 및 A/S 업체", ref: "설비 / 유지보수" },
     { id: "safety-general", group: "3. 안전·비상 대응", title: "일반 안전 및 열쇠 관리", ref: "S-288 1~6항" },
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
-    { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
+    { id: "safety-review", group: "3. 안전·비상 대응", title: "사고 보고(TO-5i) 및 회관 정보(S-5)", ref: "TO-5i / TO-5 / S-5" },
     { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" },
     { id: "guidelines", group: "부록", title: "근거 지침 및 보관 서류 목록", ref: "지침 / 서류 보관" }
   ];
@@ -654,15 +654,14 @@
     // 11. Safety Review & S-5
     htmlParts.push(`
       <section class="slide-card" data-slide="safety-review">
-        ${slideHead("3. 안전·비상 대응", "보고·훈련·연례 점검 및 S-5 양식", "S-288 / S-5")}
+        ${slideHead("3. 안전·비상 대응", "사고 보고(TO-5i) 및 회관 정보(S-5)", "TO-5i / TO-5 / S-5")}
         <div class="grid-2">
           <div class="box">
-            <h3>사건 보고 및 훈련 (S-288 / TO-5i)</h3>
+            <h3>사고 보고 절차 (TO-5i / TO-5)</h3>
             <ul class="clean-list">
               <li><strong>제한적 보고 (TO-5i 1~2항):</strong> 중대 사고(사망·영구 장애), 진행 중인 심각한 안전 문제, 법적 조치 위협 시 즉시 JW Hub로 법률부 연락. (중대 사고·법적 위협 시 면담·TO-5 작성 금지)</li>
-              <li><strong>일반 보고 (TO-5i 3~6·20항):</strong> 사고 발생 72시간 내 JW Hub로 TO-5 제출(의료비·재정 문의 24시간 내). TO-5 제출본은 미보관, 보충 서류 원본만 3년간 보관.</li>
-              <li><strong>연간 안전 훈련 (매년 5월):</strong> 장로의 회 조정자 주관으로 S-289 골자를 사용하여 장로·안내인(회중 전체) 훈련 (S-288 19항).</li>
-              <li><strong>연례 점검 & 사후 검토:</strong> 연 1회 선정된 두 장로 주·야간 순찰(S-288 21항), 사고 시 관련 안내인과 사후 검토 모임(S-288 20항).</li>
+              <li><strong>일반 보고 (TO-5i 3~6항):</strong> 사고 발생 72시간 내 JW Hub로 TO-5 제출, 의료비·재정 지원 문의는 24시간 내 지부 위험 관리 데스크에 알림.</li>
+              <li><strong>사후 검토 & 보존 (S-288 20항 · TO-5i 20항):</strong> 사고 시 관련 안내인과 사후 검토 및 인근 회중·순회 감독자 공유. TO-5 제출본은 미보관, 보충 서류 원본만 3년간 보관.</li>
             </ul>
           </div>
           <div class="box box-primary">
