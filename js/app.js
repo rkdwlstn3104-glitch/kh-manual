@@ -123,7 +123,8 @@
       fetchSheetTab(sheetId, tabs.meetings || "집회시간_윤번"),
       fetchSheetTab(sheetId, tabs.rotation || "윤번설정"),
       fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
-      fetchSheetTab(sheetId, tabs.supplies || "비품목록")
+      fetchSheetTab(sheetId, tabs.supplies || "비품목록"),
+      fetchSheetTab(sheetId, tabs.committee || "운영위원회")
     ]);
 
     let updatedCount = 0;
@@ -180,6 +181,16 @@
         product: r[2] || "",
         vendor: r[3] || "",
         url: r[4] || ""
+      }));
+      updatedCount++;
+    }
+
+    if (results[4].status === "fulfilled" && results[4].value.length > 1) {
+      D.committee.members = results[4].value.slice(1).map((r) => ({
+        role: r[0] || "",
+        cong: r[1] || "",
+        name: r[2] || "",
+        phone: r[3] || "-"
       }));
       updatedCount++;
     }
@@ -325,6 +336,11 @@
                 <div style="font-size:12px;color:var(--primary);font-weight:700;">${m.cong}</div>
                 <div style="font-size:18px;font-weight:800;margin:4px 0;">${m.name}</div>
                 <div style="font-size:13px;color:var(--text-muted);">${m.role}</div>
+                ${
+                  m.phone && m.phone !== "-"
+                    ? `<div style="margin-top:6px;font-size:13px;"><a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button></div>`
+                    : ""
+                }
               </div>`
             )
             .join("")}
@@ -761,7 +777,16 @@
           <table class="data-table">
             <thead><tr><th>구분</th><th>담당 / 연락처</th></tr></thead>
             <tbody>
-              ${D.contacts
+              ${[
+                ...D.committee.members.map((m) => ({
+                  role: m.role,
+                  org: m.cong,
+                  name: m.name,
+                  phone: m.phone || "-",
+                  landline: "-"
+                })),
+                ...D.contacts.filter((c) => !c.role.startsWith("운영 위원"))
+              ]
                 .map(
                   (c) => `<tr>
                     <td><strong>${c.role}</strong><div style="font-size:11px;color:var(--text-light);">${c.org}</div></td>

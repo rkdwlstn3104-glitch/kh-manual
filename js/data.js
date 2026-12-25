@@ -38,6 +38,7 @@ window.MANUAL_DATA = {
     // 구글 시트를 만든 뒤 시트 ID(/d/아이디/edit)를 여기에 입력하고 푸시하면 모든 사용자에게 자동 적용됩니다.
     spreadsheetId: "1KNHQVEpnnrbUJ6JVof4HynXoSjTMSPPYPrYS7ttd7Qk",
     tabs: {
+      committee: "운영위원회",
       meetings: "집회시간_윤번",
       rotation: "윤번설정",
       assets: "자산_AS",
@@ -47,9 +48,9 @@ window.MANUAL_DATA = {
 
   committee: {
     members: [
-      { role: "운영 위원회 조정자", cong: "부천중동서부", name: "안○○ (테스트)" },
-      { role: "운영 위원", cong: "부천중동남부", name: "강○○ (테스트)" },
-      { role: "운영 위원", cong: "부천중국어", name: "성○○ (테스트)" }
+      { role: "운영 위원회 조정자", cong: "부천중동서부", name: "안○○ (테스트)", phone: "-" },
+      { role: "운영 위원", cong: "부천중동남부", name: "강○○ (테스트)", phone: "-" },
+      { role: "운영 위원", cong: "부천중국어", name: "성○○ (테스트)", phone: "-" }
     ],
     responsibilities: [
       "부지 내 모든 시설(왕국회관 홀, 창고 건물, 숙소)의 청소와 유지·보수 조직",
