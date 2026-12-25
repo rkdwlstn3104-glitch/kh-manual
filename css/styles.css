@@ -916,3 +916,62 @@ body.font-large .slide-title {
 .sidebar-footer {
   flex-wrap: wrap;
 }
+
+/* Spreadsheet-like Sticky Table View */
+.sheet-table-wrap {
+  width: 100%;
+  max-height: calc(100vh - 270px);
+  min-height: 360px;
+  overflow: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.sheet-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.sheet-table th,
+.sheet-table td {
+  padding: 9px 11px;
+  border-right: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sheet-table th:last-child,
+.sheet-table td:last-child {
+  border-right: none;
+}
+
+.sheet-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #f1f5f9;
+  color: var(--text-main);
+  font-weight: 700;
+  white-space: nowrap;
+  border-bottom: 2px solid #cbd5e1;
+}
+
+.sheet-table tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.sheet-table tbody tr:hover td {
+  background: #eff6ff;
+}
+
+.sheet-row-num {
+  color: var(--text-light);
+  font-size: 12px;
+  text-align: center !important;
+  width: 38px;
+  background: #f8fafc !important;
+}

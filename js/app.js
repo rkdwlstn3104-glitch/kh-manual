@@ -836,42 +836,43 @@
         </div>
         <span style="font-size:12px;color:var(--text-muted);">모델명·상세 A/S 번호는 js/data.js의 assets에서 수정 가능</span>
       </div>
-      <div class="box" style="overflow-x:auto;">
-        <table class="data-table">
+      <div class="sheet-table-wrap">
+        <table class="sheet-table">
           <thead>
             <tr>
+              <th>#</th>
               <th>구분</th>
               <th>자산명</th>
               <th>수량</th>
-              <th>제조사 / 모델·규격</th>
-              <th>설치일 / 구입금액</th>
+              <th>제조사</th>
+              <th>모델규격</th>
+              <th>설치일자</th>
+              <th>구입금액</th>
               <th>점검·교체 주기</th>
-              <th>A/S 및 관리 연락처</th>
+              <th>업체담당자</th>
+              <th>연락처</th>
               <th>비고</th>
             </tr>
           </thead>
           <tbody>
             ${filtered
               .map(
-                (a) => `<tr>
-                  <td><span class="tag">${a.category}</span></td>
-                  <td><strong>${a.name}</strong></td>
-                  <td>${a.qty || "-"}</td>
-                  <td>
-                    ${a.maker && a.maker !== "-" ? `<div style="font-size:12px;font-weight:700;color:var(--text-main);">${a.maker}</div>` : ""}
-                    <div>${a.model || "-"}</div>
-                  </td>
-                  <td>
-                    <div>${a.installedAt || "-"}</div>
-                    ${a.cost && a.cost !== "-" ? `<div style="font-size:12px;color:var(--text-muted);">${a.cost}</div>` : ""}
-                  </td>
+                (a, i) => `<tr>
+                  <td class="sheet-row-num">${i + 1}</td>
+                  <td style="white-space:nowrap;"><span class="tag">${a.category}</span></td>
+                  <td style="white-space:nowrap;"><strong>${a.name}</strong></td>
+                  <td style="text-align:center;">${a.qty || "-"}</td>
+                  <td>${a.maker || "-"}</td>
+                  <td>${a.model || "-"}</td>
+                  <td style="white-space:nowrap;">${a.installedAt || "-"}</td>
+                  <td style="white-space:nowrap;">${a.cost || "-"}</td>
                   <td>${a.cycle}</td>
-                  <td>
-                    <div>${a.vendor}</div>
+                  <td style="white-space:nowrap;">${a.vendor}</td>
+                  <td style="white-space:nowrap;">
                     ${
                       a.phone !== "-"
-                        ? `<div><a href="tel:${a.phone}">${a.phone}</a><button class="copy-btn" data-copy="${a.phone}">복사</button></div>`
-                        : ""
+                        ? `<a href="tel:${a.phone}">${a.phone}</a><button class="copy-btn" data-copy="${a.phone}">복사</button>`
+                        : "-"
                     }
                   </td>
                   <td>${a.note || ""}</td>
