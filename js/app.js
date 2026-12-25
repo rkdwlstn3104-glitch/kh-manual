@@ -770,12 +770,12 @@
         <div class="box box-accent" style="overflow-x:auto;margin-bottom:14px;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
           <table class="data-table">
-            <thead><tr><th>문서명 / 번호</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
+            <thead><tr><th>문서명</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
             <tbody>
               ${D.guidelines.included
                 .map(
                   (g) => `<tr>
-                    <td style="white-space:nowrap;"><button type="button" class="g-link" data-guideline="${g.code}"><strong>${g.code}</strong> 📄</button></td>
+                    <td style="white-space:nowrap;"><button type="button" class="g-link" data-guideline="${g.key || g.code}"><strong>${g.code}</strong> 📄</button></td>
                     <td style="white-space:nowrap;">${g.ver}</td>
                     <td>${g.desc}</td>
                   </tr>`
