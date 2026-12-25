@@ -282,6 +282,20 @@ button {
   cursor: not-allowed;
 }
 
+.back-pill {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.back-pill:hover:not(:disabled) {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
 .slide-counter {
   font-size: 13px;
   font-weight: 600;
@@ -1095,6 +1109,10 @@ body.font-large .guideline-sec p {
   }
   .topbar-right {
     gap: 4px;
+  }
+  .back-pill {
+    padding: 5px 8px;
+    font-size: 12px;
   }
   .slide-counter {
     min-width: 42px;

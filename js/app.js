@@ -23,6 +23,7 @@
   ];
 
   let currentIdx = 0;
+  let jumpHistory = [];
   let cleaningLang = "ko";
   let selectedMonth = new Date().getMonth() + 1;
   let selectedEmergency = "disturbance";
@@ -45,6 +46,7 @@
     progress: document.getElementById("progressFill"),
     prevBtn: document.getElementById("prevBtn"),
     nextBtn: document.getElementById("nextBtn"),
+    backBtn: document.getElementById("backBtn"),
     sosBtn: document.getElementById("sosBtn"),
     fontBtn: document.getElementById("fontBtn"),
     presentBtn: document.getElementById("presentBtn"),
@@ -1225,14 +1227,33 @@
 
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
       btn.addEventListener("click", () => {
-        goTo(Number(btn.dataset.idx));
+        goTo(Number(btn.dataset.idx), { fromJump: true });
         els.sidebar.classList.remove("open");
       });
     });
   }
 
-  function goTo(idx) {
+  function updateBackBtn() {
+    if (!els.backBtn) return;
+    if (!jumpHistory.length) {
+      els.backBtn.hidden = true;
+      return;
+    }
+    const targetIdx = jumpHistory[jumpHistory.length - 1];
+    const targetMeta = SLIDES[targetIdx];
+    const label = targetMeta ? `${targetIdx + 1}번 '${targetMeta.title}' 페이지로 돌아가기` : "원래 페이지로 돌아가기";
+    els.backBtn.hidden = false;
+    els.backBtn.title = label;
+    els.backBtn.setAttribute("aria-label", label);
+  }
+
+  function goTo(idx, options = {}) {
     if (idx < 0 || idx >= SLIDES.length) return;
+    const { pushHistory = true, fromJump = false, replaceHistory = false } = options;
+    const prevIdx = currentIdx;
+    if (fromJump && idx !== prevIdx && jumpHistory[jumpHistory.length - 1] !== prevIdx) {
+      jumpHistory.push(prevIdx);
+    }
     currentIdx = idx;
     const cards = els.viewport.querySelectorAll(".slide-card");
     cards.forEach((c, i) => c.classList.toggle("active", i === currentIdx));
@@ -1252,7 +1273,12 @@
     });
     els.viewport.scrollTop = 0;
     const nextUrl = currentIdx === 0 ? location.pathname : `#${meta.id}`;
-    history.replaceState(null, "", nextUrl);
+    if (replaceHistory) {
+      history.replaceState({ idx: currentIdx }, "", nextUrl);
+    } else if (pushHistory && currentIdx !== prevIdx) {
+      history.pushState({ idx: currentIdx }, "", nextUrl);
+    }
+    updateBackBtn();
   }
 
   function runLiveSearch(query) {
@@ -1335,9 +1361,21 @@
   function bindGlobalEvents() {
     els.prevBtn?.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn?.addEventListener("click", () => goTo(currentIdx + 1));
+    els.backBtn?.addEventListener("click", () => {
+      if (!jumpHistory.length) return;
+      const targetIdx = jumpHistory.pop();
+      goTo(targetIdx, { pushHistory: true });
+    });
     els.sosBtn?.addEventListener("click", () => {
-      goTo(10); // emergency slide
+      goTo(10, { fromJump: true }); // emergency slide
       els.sidebar?.classList.remove("open");
+    });
+    window.addEventListener("popstate", (e) => {
+      const stateIdx = typeof e.state?.idx === "number" ? e.state.idx : -1;
+      const hashId = location.hash.replace("#", "");
+      const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
+      const targetIdx = stateIdx >= 0 ? stateIdx : (hashIdx >= 0 ? hashIdx : 0);
+      goTo(targetIdx, { replaceHistory: true });
     });
     els.fontBtn?.addEventListener("click", () => {
       isFontLarge = !isFontLarge;
@@ -1414,7 +1452,7 @@
 
       const jumpBtn = e.target.closest("[data-jump]");
       if (jumpBtn) {
-        goTo(Number(jumpBtn.dataset.jump));
+        goTo(Number(jumpBtn.dataset.jump), { fromJump: true });
         els.sidebar.classList.remove("open");
         els.liveSearchResults.classList.remove("open");
       }
@@ -1487,7 +1525,7 @@
 
     const hashId = location.hash.replace("#", "");
     const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
-    goTo(hashIdx >= 0 ? hashIdx : 0);
+    goTo(hashIdx >= 0 ? hashIdx : 0, { replaceHistory: true });
 
     const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId;
     if (activeSheetId) {
