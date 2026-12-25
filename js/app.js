@@ -31,6 +31,7 @@
   let calendarTab = "calendar";
   let financeTab = "summary";
   let guidelineTab = "archive";
+  let isSheetSynced = false;
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
   const els = {
@@ -270,6 +271,7 @@
     }
 
     if (updatedCount > 0) {
+      isSheetSynced = true;
       buildSlidesHTML();
       renderCalendar();
       renderFinance();
@@ -366,6 +368,12 @@
     });
   }
 
+  function syncNote(tabLabel) {
+    return isSheetSynced
+      ? `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets에서 실시간 동기화됨 (${tabLabel})</p>`
+      : `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets 동기화 대상 (${tabLabel})</p>`;
+  }
+
   function showToast(msg) {
     els.toast.textContent = msg;
     els.toast.classList.add("show");
@@ -448,6 +456,7 @@
             <ul class="clean-list">
               ${monthInfo.tasks.map((t) => `<li>${t}</li>`).join("")}
             </ul>
+            ${syncNote("월별윤번")}
           </div>
           <div class="box box-danger">
             <h2 class="cover-subhead">🚨 긴급 신고 및 비상 대응</h2>
@@ -517,6 +526,7 @@
                       .join("")}
                   </tbody>
                 </table>
+                ${syncNote("운영위원회")}
               </div>`
             : ""
         }
@@ -775,6 +785,7 @@
               </tr>
             </tbody>
           </table>
+          ${syncNote("재정기준 · 집회시간_윤번")}
         </div>`
           : `
         <div class="box" style="margin-bottom:14px;">
@@ -787,6 +798,7 @@
                 .join("")}
             </tbody>
           </table>
+          ${syncNote("재정기준")}
         </div>
         <div class="box">
           <h3>주 계좌 및 회계 관리 핵심 규정 (S-42b)</h3>
@@ -915,6 +927,7 @@
           <ul class="clean-list">
             ${currentData.tasks.map((t) => `<li>${t}</li>`).join("")}
           </ul>
+          ${syncNote("월별윤번")}
         </div>`
           : `
         <div class="box" data-checklist-group>
@@ -929,7 +942,7 @@
         </div>
         <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-            <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력 (Google 시트 연동)</h3>
+            <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력</h3>
             <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
           </div>
           <table class="data-table">
@@ -960,6 +973,7 @@
                 .join("")}
             </tbody>
           </table>
+          ${syncNote("점검이력")}
         </div>`
       }
     `;
@@ -1056,6 +1070,7 @@
               .join("")}
           </tbody>
         </table>
+        ${syncNote("비품목록")}
       </div>
     `;
     container.querySelectorAll("[data-cat]").forEach((btn) => {
@@ -1081,7 +1096,6 @@
             )
             .join("")}
         </div>
-        <span style="font-size:12px;color:var(--text-muted);">모델명·상세 A/S 번호는 js/data.js의 assets에서 수정 가능</span>
       </div>
       <div class="sheet-table-wrap">
         <table class="sheet-table">
@@ -1129,6 +1143,7 @@
           </tbody>
         </table>
       </div>
+      ${syncNote("자산_AS")}
     `;
     container.querySelectorAll("[data-asset-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
