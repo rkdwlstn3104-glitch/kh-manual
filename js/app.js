@@ -52,6 +52,11 @@
     sheetSyncStatus: document.getElementById("sheetSyncStatus"),
     syncSheetBtn: document.getElementById("syncSheetBtn"),
     clearSheetBtn: document.getElementById("clearSheetBtn"),
+    guidelineModal: document.getElementById("guidelineModal"),
+    guidelineModalTitle: document.getElementById("guidelineModalTitle"),
+    guidelineModalMeta: document.getElementById("guidelineModalMeta"),
+    guidelineModalBody: document.getElementById("guidelineModalBody"),
+    closeGuidelineModal: document.getElementById("closeGuidelineModal"),
     toast: document.getElementById("toast")
   };
 
@@ -229,6 +234,57 @@
       if (!silent) showToast("시트 동기화 실패");
       return false;
     }
+  }
+
+  function openGuideline(code) {
+    const docs = window.GUIDELINE_DOCS || {};
+    const key = Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무";
+    const doc = docs[key];
+    if (!doc) return;
+    els.guidelineModalTitle.textContent = doc.title;
+    els.guidelineModalMeta.textContent = doc.meta;
+    els.guidelineModalBody.innerHTML = doc.sections
+      .map(
+        (sec) => `<div class="guideline-sec">
+          <h4>${sec.heading}</h4>
+          ${sec.body.map((p) => `<p>${p}</p>`).join("")}
+        </div>`
+      )
+      .join("");
+    els.guidelineModal.hidden = false;
+  }
+
+  function linkifyGuidelinesDOM(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const re = /(S-288|S-287|S-46|S-5|운영위 업무|양돌)/g;
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      const parent = n.parentElement;
+      if (!parent || ["BUTTON", "A", "SCRIPT", "STYLE"].includes(parent.tagName)) continue;
+      if (re.test(n.nodeValue)) nodes.push(n);
+      re.lastIndex = 0;
+    }
+    nodes.forEach((textNode) => {
+      const frag = document.createDocumentFragment();
+      const parts = textNode.nodeValue.split(re);
+      parts.forEach((part) => {
+        if (!part) return;
+        if (re.test(part)) {
+          re.lastIndex = 0;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "g-link";
+          btn.dataset.guideline = part === "양돌" ? "운영위 업무" : part;
+          btn.title = `${btn.dataset.guideline} 원문 보기`;
+          btn.textContent = part;
+          frag.appendChild(btn);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      });
+      textNode.parentNode.replaceChild(frag, textNode);
+    });
   }
 
   function showToast(msg) {
@@ -650,12 +706,18 @@
           </table>
         </div>
         <div class="box box-primary" style="overflow-x:auto;">
-          <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종)</h3>
+          <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
           <table class="data-table">
             <thead><tr><th>문서명 / 번호</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
             <tbody>
               ${D.guidelines.included
-                .map((g) => `<tr><td><strong>${g.code}</strong></td><td>${g.ver}</td><td>${g.desc}</td></tr>`)
+                .map(
+                  (g) => `<tr>
+                    <td><button type="button" class="g-link" data-guideline="${g.code}"><strong>${g.code}</strong> 📄</button></td>
+                    <td>${g.ver}</td>
+                    <td>${g.desc}</td>
+                  </tr>`
+                )
                 .join("")}
             </tbody>
           </table>
@@ -675,6 +737,7 @@
     `);
 
     els.viewport.innerHTML = htmlParts.join("");
+    linkifyGuidelinesDOM(els.viewport);
     updateChecklistBadges();
   }
 
@@ -764,6 +827,7 @@
         renderCalendar();
       });
     });
+    linkifyGuidelinesDOM(container);
   }
 
   function renderCleaning() {
@@ -995,6 +1059,7 @@
         renderEmergency();
       });
     });
+    linkifyGuidelinesDOM(container);
   }
 
   function renderTOC() {
@@ -1119,6 +1184,14 @@
       if (e.target === els.sheetsModal) els.sheetsModal.hidden = true;
     });
 
+    els.closeGuidelineModal.addEventListener("click", () => {
+      els.guidelineModal.hidden = true;
+    });
+
+    els.guidelineModal.addEventListener("click", (e) => {
+      if (e.target === els.guidelineModal) els.guidelineModal.hidden = true;
+    });
+
     els.syncSheetBtn.addEventListener("click", async () => {
       const id = extractSheetId(els.sheetUrlInput.value);
       if (!id) {
@@ -1161,6 +1234,9 @@
 
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) copyText(copyBtn.dataset.copy);
+
+      const gBtn = e.target.closest("[data-guideline]");
+      if (gBtn) openGuideline(gBtn.dataset.guideline);
     });
 
     document.addEventListener("change", (e) => {
