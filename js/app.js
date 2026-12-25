@@ -150,15 +150,32 @@
     }
 
     if (results[2].status === "fulfilled" && results[2].value.length > 1) {
+      const headers = results[2].value[0].map((h) => h.trim());
+      const idxOf = (name, fallback) => {
+        const i = headers.indexOf(name);
+        return i >= 0 ? i : fallback;
+      };
+      const hasQty = headers.includes("수량");
+      const iCat = idxOf("구분", 0);
+      const iName = idxOf("자산명", 1);
+      const iQty = hasQty ? idxOf("수량", 2) : -1;
+      const iLoc = idxOf("설치위치", hasQty ? 3 : 2);
+      const iModel = idxOf("모델규격", hasQty ? 4 : 3);
+      const iCycle = idxOf("점검교체주기", hasQty ? 5 : 4);
+      const iVendor = idxOf("업체담당자", hasQty ? 6 : 5);
+      const iPhone = idxOf("연락처", hasQty ? 7 : 6);
+      const iNote = idxOf("비고", hasQty ? 8 : 7);
+
       D.assets = results[2].value.slice(1).map((r) => ({
-        category: r[0] || "기타",
-        name: r[1] || "",
-        location: r[2] || "-",
-        model: r[3] || "-",
-        cycle: r[4] || "-",
-        vendor: r[5] || "-",
-        phone: r[6] || "-",
-        note: r[7] || ""
+        category: r[iCat] || "기타",
+        name: r[iName] || "",
+        qty: iQty >= 0 ? (r[iQty] || "-") : "-",
+        location: r[iLoc] || "-",
+        model: r[iModel] || "-",
+        cycle: r[iCycle] || "-",
+        vendor: r[iVendor] || "-",
+        phone: r[iPhone] || "-",
+        note: r[iNote] || ""
       }));
       updatedCount++;
     }
@@ -783,6 +800,7 @@
             <tr>
               <th>구분</th>
               <th>자산명 (위치)</th>
+              <th>수량</th>
               <th>모델 / 규격</th>
               <th>점검·교체 주기</th>
               <th>A/S 및 관리 연락처</th>
@@ -795,6 +813,7 @@
                 (a) => `<tr>
                   <td><span class="tag">${a.category}</span></td>
                   <td><strong>${a.name}</strong><div style="font-size:11.5px;color:var(--text-light);">${a.location}</div></td>
+                  <td>${a.qty || "-"}</td>
                   <td>${a.model}</td>
                   <td>${a.cycle}</td>
                   <td>

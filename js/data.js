@@ -300,6 +300,17 @@ window.MANUAL_DATA = {
       note: "사이버 보안 지침(S-287) 준수"
     },
     {
+      category: "냉난방·공조",
+      name: "공기청정기",
+      qty: "-",
+      location: "본당 / 회의실",
+      model: "모델명·필터 규격 기입",
+      cycle: "필터 주기적 청소·교체",
+      vendor: "제조사 A/S",
+      phone: "-",
+      note: "실내 공기질 관리"
+    },
+    {
       category: "보안·안전",
       name: "CCTV · DVR · 출입구 번호키",
       location: "출입구 / 주차장 / 로비",
