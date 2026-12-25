@@ -123,7 +123,6 @@
       fetchSheetTab(sheetId, tabs.meetings || "집회시간_윤번"),
       fetchSheetTab(sheetId, tabs.rotation || "윤번설정"),
       fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
-      fetchSheetTab(sheetId, tabs.contacts || "연락처"),
       fetchSheetTab(sheetId, tabs.supplies || "비품목록")
     ]);
 
@@ -175,26 +174,7 @@
     }
 
     if (results[3].status === "fulfilled" && results[3].value.length > 1) {
-      const headers = results[3].value[0].map((h) => h.trim());
-      const hasLandline = headers.includes("유선전화");
-      const iRole = headers.indexOf("구분") >= 0 ? headers.indexOf("구분") : 0;
-      const iOrg = headers.indexOf("소속") >= 0 ? headers.indexOf("소속") : 1;
-      const iName = headers.indexOf("이름") >= 0 ? headers.indexOf("이름") : 2;
-      const iPhone = headers.indexOf("휴대전화") >= 0 ? headers.indexOf("휴대전화") : (headers.indexOf("연락처") >= 0 ? headers.indexOf("연락처") : 3);
-      const iLand = hasLandline ? headers.indexOf("유선전화") : -1;
-
-      D.contacts = results[3].value.slice(1).map((r) => ({
-        role: r[iRole] || "",
-        org: r[iOrg] || "",
-        name: r[iName] || "",
-        phone: r[iPhone] || "-",
-        landline: iLand >= 0 ? (r[iLand] || "-") : "-"
-      }));
-      updatedCount++;
-    }
-
-    if (results[4].status === "fulfilled" && results[4].value.length > 1) {
-      D.supplies = results[4].value.slice(1).map((r) => ({
+      D.supplies = results[3].value.slice(1).map((r) => ({
         category: r[0] || "기타",
         name: r[1] || "",
         product: r[2] || "",

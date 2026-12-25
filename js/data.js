@@ -41,7 +41,6 @@ window.MANUAL_DATA = {
       meetings: "집회시간_윤번",
       rotation: "윤번설정",
       assets: "자산_AS",
-      contacts: "연락처",
       supplies: "비품목록"
     }
   },
