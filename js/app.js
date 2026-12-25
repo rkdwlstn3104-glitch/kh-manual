@@ -19,7 +19,8 @@
     { id: "emergency", icon: "🚨", group: "안전 · 보안 · 부록", title: "방해 · 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", icon: "📋", group: "안전 · 보안 · 부록", title: "사고 보고 · S-5", ref: "TO-5i / TO-5 / S-5" },
     { id: "cybersecurity", icon: "🛡️", group: "안전 · 보안 · 부록", title: "사이버 보안 지침", ref: "S-287 1~23항" },
-    { id: "guidelines", icon: "📚", group: "안전 · 보안 · 부록", title: "근거 지침 · 서류철", ref: "지침 / 서류 보관" }
+    { id: "guidelines", icon: "📚", group: "안전 · 보안 · 부록", title: "근거 지침 · 서류철", ref: "지침 / 서류 보관" },
+    { id: "help", icon: "❓", group: "안전 · 보안 · 부록", title: "도움말 · 사용 안내", ref: "매뉴얼 사용법" }
   ];
 
   let currentIdx = 0;
@@ -49,6 +50,7 @@
     backBtn: document.getElementById("backBtn"),
     sosBtn: document.getElementById("sosBtn"),
     fontBtn: document.getElementById("fontBtn"),
+    helpBtn: document.getElementById("helpBtn"),
     menuToggle: document.getElementById("menuToggle"),
     sidebarCloseBtn: document.getElementById("sidebarCloseBtn"),
     sidebarSearch: document.getElementById("sidebarSearch"),
@@ -817,6 +819,76 @@
       </section>
     `);
 
+    // 15. Help / Usage Guide
+    htmlParts.push(`
+      <section class="slide-card" data-slide="help">
+        ${slideHeadById("help")}
+        <div class="box box-primary" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong>왕국회관 운영 매뉴얼 사용 안내</strong>
+            <div class="muted-sm">PC · 태블릿 · 스마트폰에서 매뉴얼과 Google Sheets를 활용하는 핵심 방법입니다.</div>
+          </div>
+          <a class="nav-pill btn-primary" href="usage-guide.html" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">📄 A4 세로형 인쇄용 보기 ↗</a>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>1. 화면 이동 및 기본 버튼</h3>
+            <ul class="clean-list">
+              <li><span class="tag">☰</span> <strong>목차 열기/닫기:</strong> 전체 15개 목차와 실시간 키워드 검색창을 열고 닫습니다.</li>
+              <li><span class="tag">↩ 돌아가기</span> 본문 링크·목차·비상 대응으로 이동한 뒤 누르면 원래 보던 페이지로 바로 복귀합니다. (브라우저 뒤로가기 지원)</li>
+              <li><span class="tag">📊 시트 관리</span> <strong>운영위원 전용</strong> Google Sheets(<code>운영매뉴얼_데이터</code>) 편집 화면으로 바로 이동합니다.</li>
+              <li><span class="tag">🚨 비상 대응</span> 방해·비상 상황 시 11번 페이지로 즉시 이동합니다.</li>
+              <li><span class="tag">가+</span> / <span class="tag">🖨️ 인쇄</span> 글자 크기 전환 및 전체 매뉴얼 인쇄/PDF 저장.</li>
+              <li><span class="tag">← 이전</span> / <span class="tag">다음 →</span> 키보드(<code>←</code>/<code>→</code>/<code>Space</code>) 및 모바일 좌우 스와이프 이동 지원.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>2. 현장 활용 편리 기능</h3>
+            <ul class="clean-list">
+              <li><strong>지침 PDF 바로 열기:</strong> 본문의 파란색 지침 코드(예: <code>S-288</code>, <code>S-42b</code>, <code>DC-82</code>)를 누르면 PDF 원문과 요약 팝업이 열립니다.</li>
+              <li><strong>9번 주요 자산 · 모바일 카드형:</strong> 스마트폰에서는 표 대신 카드로 자동 전환되며, <code>📞 전화 걸기</code> 버튼으로 바로 통화 연결됩니다.</li>
+              <li><strong>체크리스트 임시 저장:</strong> 3번(정기 점검)과 5번(청소 한/중) 체크박스는 현재 브라우저에 자동 저장됩니다.</li>
+              <li><strong>점검 이력 영구 기록:</strong> 3번 <code>점검 이력</code> 탭의 <code>시트에 점검 결과 기록 ↗</code> 또는 상단 <code>📊 시트 관리</code>에서 Google Sheets에 기록합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="box" style="overflow-x:auto;">
+          <h3>3. 운영위원용 Google Sheets 관리 및 이력 기준</h3>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="box box-soft">
+              <strong>권한 정책 (보안)</strong>
+              <ul class="clean-list" style="margin-top:6px;">
+                <li>일반 열람자(링크 보유자)는 <strong>보기 전용(뷰어)</strong>으로 제한됩니다.</li>
+                <li>Google Sheets 공유 설정에 <strong>편집자로 등록된 운영위원 구글 계정</strong>으로 로그인된 경우에만 수정할 수 있습니다.</li>
+                <li>시트 수정·저장 후 매뉴얼을 <strong>새로고침(F5)</strong>하면 즉시 반영됩니다.</li>
+              </ul>
+            </div>
+            <div class="box box-warn">
+              <strong>시트 입력 시 주의사항</strong>
+              <ul class="clean-list" style="margin-top:6px;">
+                <li><strong>1행(제목 행) 수정 금지:</strong> 열 이름을 바꾸면 실시간 연동이 깨질 수 있습니다.</li>
+                <li><strong>달력·드롭다운 활용:</strong> 날짜 셀(<code>임명일자</code>, <code>점검일자</code>)은 더블클릭해 달력에서 선택하고, 구분·회중·상태는 드롭다운을 사용하세요.</li>
+              </ul>
+            </div>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr><th>시트 탭</th><th>열 구성 및 이력 관리 방법</th><th>매뉴얼 반영</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>운영위원회</strong></td><td><code>직책 | 회중 | 성명 | 연락처 | 임명일자(달력) | 상태(현임/종료)</code> — 교체 시 기존 행을 <strong>종료</strong>로 바꾸고 새 행 추가</td><td><code>현임</code>만 2번에 표시</td></tr>
+              <tr><td><strong>집회시간_윤번</strong></td><td><code>연도 | 회중명 | 주중집회 | 주말집회 | 월헌금액</code> — 윤번 변경 시 기존 행을 지우지 않고 새 연도 행 추가</td><td>최신 연도만 2·4번에 표시</td></tr>
+              <tr><td><strong>월별윤번 · 윤번설정</strong></td><td>1~12월 당번 회중(드롭다운) 및 차기 윤번 예정일(달력) 관리</td><td>1·2·3번 반영</td></tr>
+              <tr><td><strong>재정기준 · 점검이력</strong></td><td>지출한도·정기고정비 / 점검일자(달력)·주기·점검회중·결과(드롭다운) 관리</td><td>3·4번 반영</td></tr>
+              <tr><td><strong>자산_AS · 비품목록</strong></td><td>설비·A/S 연락처(<code>gid=265389772</code> 바로 열기 지원) 및 비품 구매 링크 관리</td><td>8·9번 반영</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `);
+
     els.viewport.innerHTML = htmlParts.join("");
     linkifyGuidelinesDOM(els.viewport);
     updateChecklistBadges();
@@ -1477,6 +1549,10 @@
     });
     els.sosBtn?.addEventListener("click", () => {
       goTo(10, { fromJump: true }); // emergency slide
+      els.sidebar?.classList.remove("open");
+    });
+    els.helpBtn?.addEventListener("click", () => {
+      goTo(SLIDES.length - 1, { fromJump: true }); // help slide
       els.sidebar?.classList.remove("open");
     });
     window.addEventListener("popstate", (e) => {
