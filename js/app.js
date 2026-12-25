@@ -2,7 +2,7 @@
   const D = window.MANUAL_DATA;
 
   const SLIDES = [
-    { id: "cover", group: "개요", title: "표지 & 퀵 내비게이션", ref: "종합 매뉴얼" },
+    { id: "cover", group: "개요", title: "표지 & 이번 달 당번", ref: "종합 매뉴얼" },
     { id: "committee", group: "1. 운영 거버넌스", title: "운영 위원회 구성 및 역할", ref: "양돌 15-20 / S-46" },
     { id: "calendar", group: "1. 운영 거버넌스", title: "연간·월간 운영 캘린더", ref: "윤번 및 정기 일정" },
     { id: "finance", group: "1. 운영 거버넌스", title: "재정 및 지출 결의 기준", ref: "S-42 / S-46" },
@@ -14,9 +14,7 @@
     { id: "usher-timeline", group: "3. 안전·비상 대응", title: "안내인 시간대별 임무", ref: "S-288 7~9항" },
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
-    { id: "cyber-accounts", group: "4. IT·사이버 보안", title: "계정 및 패스워드 보안", ref: "S-287 1~8항" },
-    { id: "cyber-network", group: "4. IT·사이버 보안", title: "장비·SW·인터넷 보안", ref: "S-287 9~23항" },
-    { id: "search", group: "부록", title: "통합 검색 및 인쇄 안내", ref: "빠른 찾기" }
+    { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" }
   ];
 
   let currentIdx = 0;
@@ -24,8 +22,10 @@
   let selectedMonth = new Date().getMonth() + 1;
   let selectedEmergency = "disturbance";
   let selectedSupplyCat = "전체";
+  let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
   const els = {
+    appShell: document.getElementById("appShell"),
     sidebar: document.getElementById("sidebar"),
     tocList: document.getElementById("tocList"),
     viewport: document.getElementById("slideViewport"),
@@ -34,8 +34,12 @@
     progress: document.getElementById("progressFill"),
     prevBtn: document.getElementById("prevBtn"),
     nextBtn: document.getElementById("nextBtn"),
+    sosBtn: document.getElementById("sosBtn"),
+    fontBtn: document.getElementById("fontBtn"),
+    presentBtn: document.getElementById("presentBtn"),
     menuToggle: document.getElementById("menuToggle"),
     sidebarSearch: document.getElementById("sidebarSearch"),
+    liveSearchResults: document.getElementById("liveSearchResults"),
     printBtn: document.getElementById("printBtn"),
     resetCheckBtn: document.getElementById("resetCheckBtn"),
     toast: document.getElementById("toast")
@@ -68,6 +72,15 @@
     localStorage.setItem("kh_manual_checks", JSON.stringify(state));
   }
 
+  function updateChecklistBadges() {
+    document.querySelectorAll("[data-checklist-group]").forEach((groupEl) => {
+      const boxes = groupEl.querySelectorAll('input[type="checkbox"]');
+      const checked = Array.from(boxes).filter((b) => b.checked).length;
+      const badge = groupEl.querySelector(".check-badge");
+      if (badge) badge.textContent = `${checked} / ${boxes.length} 완료`;
+    });
+  }
+
   function renderChecklist(items, prefix) {
     const saved = getSavedChecks();
     return `<div class="checklist">
@@ -84,8 +97,15 @@
     </div>`;
   }
 
+  function getSupplySearchUrl(item) {
+    if (item.url) return item.url;
+    return `https://www.coupang.com/np/search?q=${encodeURIComponent(item.product)}`;
+  }
+
   function buildSlidesHTML() {
     const htmlParts = [];
+    const thisMonth = new Date().getMonth() + 1;
+    const monthInfo = D.monthlySchedule.find((m) => m.month === thisMonth) || D.monthlySchedule[0];
 
     // 0. Cover
     htmlParts.push(`
@@ -98,6 +118,22 @@
             ${D.meta.sources.map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
           </div>
         </div>
+
+        <div class="grid-2">
+          <div class="box box-primary">
+            <h3>📅 이번 달(${monthInfo.month}월) 운영 당번</h3>
+            <p style="font-size:16px;font-weight:800;color:var(--primary);margin-bottom:6px;">담당 회중: ${monthInfo.cong}</p>
+            <ul class="clean-list">
+              ${monthInfo.tasks.map((t) => `<li>${t}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="box box-danger">
+            <h3>🚨 긴급 신고 및 비상 대응</h3>
+            <p style="margin-bottom:8px;"><strong>범죄·침입:</strong> 112 &nbsp;|&nbsp; <strong>화재·응급환자:</strong> 119</p>
+            <button class="nav-pill sos-btn" data-jump="10" type="button">비상 대응 절차 바로 열기 →</button>
+          </div>
+        </div>
+
         <div class="quick-nav-grid">
           <button class="quick-btn" data-jump="1">
             <strong>1. 운영 위원회 & 연간 일정</strong>
@@ -115,10 +151,6 @@
             <strong>4. 사이버 보안 지침 (S-287)</strong>
             <span>회중별 계정 분리, 패스프레이즈, 와이파이·장비 보안</span>
           </button>
-        </div>
-        <div class="box box-primary">
-          <h3>사용 팁</h3>
-          <p>키보드 <strong>← / →</strong> 방향키 또는 <strong>스페이스바</strong>로 슬라이드를 이동할 수 있으며, 왼쪽 검색창이나 목차에서 원하는 항목으로 바로 이동할 수 있습니다. 체크리스트 상태는 현재 브라우저에 자동 저장됩니다.</p>
         </div>
       </section>
     `);
@@ -348,27 +380,19 @@
       </section>
     `);
 
-    // 12. Cybersecurity Accounts
+    // 12. Cybersecurity (Combined 1 slide)
     htmlParts.push(`
-      <section class="slide-card" data-slide="cyber-accounts">
-        ${slideHead("4. IT·사이버 보안", "계정 및 패스워드 보안 원칙", "S-287 1~8항")}
-        <div class="box box-primary">
-          <p>장로의 회는 책임감 있고 믿을 만한 형제를 지정하여 컴퓨터·전화·인터넷 연결 전자 기기 사용을 감독하게 합니다. (화상 회의는 S-179 11-12항 준수)</p>
-        </div>
-        <div class="box">
-          <h3>계정·패스워드 자가 점검 체크리스트</h3>
-          ${renderChecklist(D.cybersecurity.accounts, "cyber_acc")}
-        </div>
-      </section>
-    `);
-
-    // 13. Cybersecurity Network
-    htmlParts.push(`
-      <section class="slide-card" data-slide="cyber-network">
-        ${slideHead("4. IT·사이버 보안", "장비·소프트웨어·인터넷 보안", "S-287 9~23항")}
-        <div class="box">
-          <h3>하드웨어·SW·네트워크 자가 점검 체크리스트</h3>
-          ${renderChecklist(D.cybersecurity.hardwareNetwork, "cyber_net")}
+      <section class="slide-card" data-slide="cybersecurity">
+        ${slideHead("4. IT·사이버 보안", "사이버 보안 지침 통합", "S-287 1~23항")}
+        <div class="grid-2">
+          <div class="box" data-checklist-group>
+            <h3>계정·패스워드 보안 <span class="check-badge">0 / 0</span></h3>
+            ${renderChecklist(D.cybersecurity.accounts, "cyber_acc")}
+          </div>
+          <div class="box" data-checklist-group>
+            <h3>장비·SW·인터넷 보안 <span class="check-badge">0 / 0</span></h3>
+            ${renderChecklist(D.cybersecurity.hardwareNetwork, "cyber_net")}
+          </div>
         </div>
         <div class="box box-warn">
           <p><strong>인터넷 사용 원칙:</strong> 좋은 신분의 전도인만 접속 허용, 회중·신권 활동 목적으로만 사용, 부적절한 사이트 접속 시 자격 박탈. 이메일 첨부파일·링크 클릭 전 발신자 반드시 확인.</p>
@@ -376,23 +400,8 @@
       </section>
     `);
 
-    // 14. Search & Print
-    htmlParts.push(`
-      <section class="slide-card" data-slide="search">
-        ${slideHead("부록", "통합 검색 및 인쇄 안내", "빠른 찾기")}
-        <div class="box">
-          <h3>키워드 통합 검색</h3>
-          <input id="inlineSearchInput" type="text" placeholder="예: 왁스, 정수기, 경찰, 100만원, 물티슈, 패스워드..." style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-size:14px;margin-top:6px;" />
-        </div>
-        <div id="inlineSearchResults" class="search-results"></div>
-        <div class="box box-primary">
-          <h3>인쇄 / PDF 저장</h3>
-          <p>상단 또는 사이드바의 <strong>전체 인쇄 / PDF</strong> 버튼을 누르면 모든 슬라이드가 종이/PDF 배포용 레이아웃으로 자동 정렬됩니다.</p>
-        </div>
-      </section>
-    `);
-
     els.viewport.innerHTML = htmlParts.join("");
+    updateChecklistBadges();
   }
 
   function slideHead(kicker, title, ref) {
@@ -454,25 +463,25 @@
           <button class="pill-btn ${cleaningLang === "ko" ? "active" : ""}" data-lang="ko">한국어 지침</button>
           <button class="pill-btn ${cleaningLang === "cn" ? "active" : ""}" data-lang="cn">中文指南 (중국어)</button>
         </div>
-        <span style="font-size:12px;color:var(--text-muted);">체크 상태는 브라우저에 저장됩니다</span>
+        <span style="font-size:12px;color:var(--text-muted);">체크 상태는 브라우저에 자동 저장됩니다</span>
       </div>
       <div class="grid-2" style="margin-bottom:14px;">
         <div class="box box-primary">
           <h3>${cleaningLang === "ko" ? "청소 시간" : "清扫时间"}</h3>
           <ul class="clean-list">${c.timing.map((t) => `<li>${t}</li>`).join("")}</ul>
         </div>
-        <div class="box">
-          <h3>${cleaningLang === "ko" ? "집회 전 확인" : "聚会前"}</h3>
+        <div class="box" data-checklist-group>
+          <h3>${cleaningLang === "ko" ? "집회 전 확인" : "聚会前"} <span class="check-badge">0 / 0</span></h3>
           ${renderChecklist(c.before, `clean_before_${cleaningLang}`)}
         </div>
       </div>
       <div class="grid-2">
-        <div class="box">
-          <h3>${cleaningLang === "ko" ? "집회 후 청소" : "聚会后"}</h3>
+        <div class="box" data-checklist-group>
+          <h3>${cleaningLang === "ko" ? "집회 후 청소" : "聚会后"} <span class="check-badge">0 / 0</span></h3>
           ${renderChecklist(c.after, `clean_after_${cleaningLang}`)}
         </div>
-        <div class="box box-accent">
-          <h3>${cleaningLang === "ko" ? "기타 및 월간 대청소" : "其他与每月大扫除"}</h3>
+        <div class="box box-accent" data-checklist-group>
+          <h3>${cleaningLang === "ko" ? "기타 및 월간 대청소" : "其他与每月大扫除"} <span class="check-badge">0 / 0</span></h3>
           ${renderChecklist(c.monthly, `clean_monthly_${cleaningLang}`)}
         </div>
       </div>
@@ -483,6 +492,7 @@
         renderCleaning();
       });
     });
+    updateChecklistBadges();
   }
 
   function renderSupplies() {
@@ -503,7 +513,7 @@
         <div class="box" style="overflow-x:auto;">
           <h3>청소·설비 비품 구매 목록</h3>
           <table class="data-table">
-            <thead><tr><th>품목</th><th>제품명 / 구매처</th></tr></thead>
+            <thead><tr><th>품목</th><th>제품명 / 구매 링크</th></tr></thead>
             <tbody>
               ${filtered
                 .map(
@@ -511,7 +521,7 @@
                     <td><strong>${s.name}</strong><div style="font-size:11px;color:var(--text-light);">${s.category}</div></td>
                     <td>
                       ${s.product} (${s.vendor})
-                      ${s.url ? `<div><a href="${s.url}" target="_blank" rel="noopener">구매 링크 열기 ↗</a></div>` : ""}
+                      <div><a href="${getSupplySearchUrl(s)}" target="_blank" rel="noopener">${s.url ? "구매 링크 열기 ↗" : "쿠팡 검색하기 ↗"}</a></div>
                     </td>
                   </tr>`
                 )
@@ -630,12 +640,12 @@
     history.replaceState(null, "", `#${meta.id}`);
   }
 
-  function runSearch(query) {
+  function runLiveSearch(query) {
     const q = query.trim().toLowerCase();
-    const resBox = document.getElementById("inlineSearchResults");
-    if (!resBox) return;
+    const box = els.liveSearchResults;
     if (!q) {
-      resBox.innerHTML = `<p style="font-size:13px;color:var(--text-muted);">검색어를 입력하면 일치하는 슬라이드를 표시합니다.</p>`;
+      box.classList.remove("open");
+      box.innerHTML = "";
       return;
     }
     const cards = els.viewport.querySelectorAll(".slide-card");
@@ -644,29 +654,54 @@
       const text = card.innerText.replace(/\s+/g, " ");
       const pos = text.toLowerCase().indexOf(q);
       if (pos !== -1) {
-        const start = Math.max(0, pos - 35);
-        const snippet = text.slice(start, pos + 90);
-        hits.push({ idx, title: SLIDES[idx].title, group: SLIDES[idx].group, snippet });
+        const start = Math.max(0, pos - 20);
+        const snippet = text.slice(start, pos + 55);
+        hits.push({ idx, title: SLIDES[idx].title, snippet });
       }
     });
+    box.classList.add("open");
     if (!hits.length) {
-      resBox.innerHTML = `<div class="box">검색 결과가 없습니다.</div>`;
+      box.innerHTML = `<div style="padding:8px 10px;font-size:12px;color:#94a3b8;">검색 결과 없음</div>`;
       return;
     }
-    resBox.innerHTML = hits
+    box.innerHTML = hits
       .map(
-        (h) => `<button class="search-hit" data-jump="${h.idx}">
-          <div style="font-size:12px;color:var(--primary);font-weight:700;">${h.group}</div>
-          <div style="font-size:15px;font-weight:700;margin:2px 0;">${h.title}</div>
-          <div style="font-size:13px;color:var(--text-muted);">...${h.snippet}...</div>
+        (h) => `<button class="live-hit" type="button" data-jump="${h.idx}">
+          <strong>${h.idx + 1}. ${h.title}</strong>
+          <span>...${h.snippet}...</span>
         </button>`
       )
       .join("");
   }
 
+  function applyFontMode() {
+    document.body.classList.toggle("font-large", isFontLarge);
+    els.fontBtn.textContent = isFontLarge ? "가-" : "가+";
+  }
+
+  function togglePresentMode() {
+    const active = els.appShell.classList.toggle("present-mode");
+    els.presentBtn.textContent = active ? "목차 보기" : "발표 모드";
+    if (active && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (!active && document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
   function bindGlobalEvents() {
     els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
+    els.sosBtn.addEventListener("click", () => {
+      goTo(10); // emergency slide
+      els.sidebar.classList.remove("open");
+    });
+    els.fontBtn.addEventListener("click", () => {
+      isFontLarge = !isFontLarge;
+      localStorage.setItem("kh_font_large", isFontLarge ? "1" : "0");
+      applyFontMode();
+    });
+    els.presentBtn.addEventListener("click", togglePresentMode);
     els.menuToggle.addEventListener("click", () => els.sidebar.classList.toggle("open"));
     els.printBtn.addEventListener("click", () => window.print());
 
@@ -681,27 +716,15 @@
       showToast("체크리스트를 초기화했습니다.");
     });
 
-    els.sidebarSearch.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        goTo(SLIDES.length - 1);
-        const input = document.getElementById("inlineSearchInput");
-        if (input) {
-          input.value = els.sidebarSearch.value;
-          runSearch(input.value);
-        }
-        els.sidebar.classList.remove("open");
-      }
-    });
-
-    document.addEventListener("input", (e) => {
-      if (e.target && e.target.id === "inlineSearchInput") {
-        runSearch(e.target.value);
-      }
-    });
+    els.sidebarSearch.addEventListener("input", (e) => runLiveSearch(e.target.value));
 
     document.addEventListener("click", (e) => {
       const jumpBtn = e.target.closest("[data-jump]");
-      if (jumpBtn) goTo(Number(jumpBtn.dataset.jump));
+      if (jumpBtn) {
+        goTo(Number(jumpBtn.dataset.jump));
+        els.sidebar.classList.remove("open");
+        els.liveSearchResults.classList.remove("open");
+      }
 
       const copyBtn = e.target.closest("[data-copy]");
       if (copyBtn) copyText(copyBtn.dataset.copy);
@@ -712,6 +735,7 @@
         const key = e.target.dataset.checkKey;
         toggleCheck(key, e.target.checked);
         e.target.closest(".check-item")?.classList.toggle("done", e.target.checked);
+        updateChecklistBadges();
       }
     });
 
@@ -723,6 +747,8 @@
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(currentIdx - 1);
+      } else if (e.key === "Escape" && els.appShell.classList.contains("present-mode")) {
+        togglePresentMode();
       }
     });
 
@@ -740,6 +766,7 @@
   }
 
   function init() {
+    applyFontMode();
     renderTOC();
     buildSlidesHTML();
     renderCalendar();
@@ -751,7 +778,6 @@
     const hashId = location.hash.replace("#", "");
     const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
     goTo(hashIdx >= 0 ? hashIdx : 0);
-    runSearch("");
   }
 
   init();

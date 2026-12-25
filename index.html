@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>왕국회관 운영 매뉴얼 | 부천중동서부·중동남부·중국어</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
         <div class="sidebar-badge">OPERATIONS MANUAL</div>
@@ -16,7 +17,8 @@
       </div>
 
       <div class="sidebar-search">
-        <input id="sidebarSearch" type="text" placeholder="검색어 입력 후 Enter..." />
+        <input id="sidebarSearch" type="text" placeholder="키워드 실시간 검색..." autocomplete="off" />
+        <div class="live-search-results" id="liveSearchResults"></div>
       </div>
 
       <nav class="toc-list" id="tocList" aria-label="슬라이드 목차"></nav>
@@ -34,8 +36,11 @@
           <div class="crumb" id="crumb">개요 &rsaquo; <strong>표지</strong></div>
         </div>
         <div class="topbar-right">
+          <button class="nav-pill sos-btn" id="sosBtn" type="button" title="비상 대응 절차 바로가기">🚨 비상 대응</button>
+          <button class="nav-pill" id="fontBtn" type="button" title="글자 크기 전환">가+</button>
+          <button class="nav-pill" id="presentBtn" type="button" title="발표(전체화면) 모드">발표 모드</button>
           <button class="nav-pill" id="prevBtn" type="button">← 이전</button>
-          <span class="slide-counter" id="slideCounter">1 / 15</span>
+          <span class="slide-counter" id="slideCounter">1 / 13</span>
           <button class="nav-pill" id="nextBtn" type="button">다음 →</button>
         </div>
       </header>
