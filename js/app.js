@@ -280,7 +280,7 @@
 
   function linkifyGuidelinesDOM(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    const re = /(S-288|S-287|S-46|S-5|운영위 업무|양돌)/g;
+    const re = /(S-289|S-288|S-287|S-179|S-46|S-42b|S-42|DC-82|TO-5(?!i)|S-5|운영위 업무|양돌)/g;
     const nodes = [];
     let n;
     while ((n = walker.nextNode())) {
@@ -299,7 +299,7 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "g-link";
-          btn.dataset.guideline = part === "양돌" ? "운영위 업무" : part;
+          btn.dataset.guideline = part === "양돌" ? "운영위 업무" : (part === "S-42b" ? "S-42" : part);
           btn.title = `${btn.dataset.guideline} 원문 보기`;
           btn.textContent = part;
           frag.appendChild(btn);
