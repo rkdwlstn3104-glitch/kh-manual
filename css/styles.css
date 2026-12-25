@@ -1046,3 +1046,60 @@ body.font-large .slide-title {
   border-radius: 10px;
   background: #f8fafc;
 }
+
+/* Mobile Sidebar Backdrop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 35;
+}
+
+@media (max-width: 960px) {
+  .sidebar.open ~ .sidebar-backdrop {
+    display: block;
+  }
+}
+
+/* Large Font Mode Extended Coverage */
+body.font-large .sheet-table,
+body.font-large .guideline-sec p {
+  font-size: 15.5px;
+  line-height: 1.65;
+}
+
+/* Mobile Topbar Compactness */
+@media (max-width: 600px) {
+  .crumb {
+    display: none;
+  }
+  .topbar {
+    gap: 6px;
+  }
+  .topbar-right {
+    gap: 4px;
+  }
+  .slide-counter {
+    min-width: 42px;
+    font-size: 12px;
+  }
+}
+
+/* Print Fixes for Sticky Table & Interactive Controls */
+@media print {
+  .sheet-table-wrap {
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+  .sheet-table thead th {
+    position: static !important;
+  }
+  .copy-btn,
+  .pill-group,
+  .quick-nav-grid {
+    display: none !important;
+  }
+}

@@ -25,11 +25,13 @@
   let selectedEmergency = "disturbance";
   let selectedSupplyCat = "전체";
   let selectedAssetCat = "전체";
+  let calendarTab = "calendar";
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
   const els = {
     appShell: document.getElementById("appShell"),
     sidebar: document.getElementById("sidebar"),
+    sidebarBackdrop: document.getElementById("sidebarBackdrop"),
     tocList: document.getElementById("tocList"),
     viewport: document.getElementById("slideViewport"),
     crumb: document.getElementById("crumb"),
@@ -381,7 +383,8 @@
           <h1>${D.meta.title}</h1>
           <p>${D.meta.subtitle} · ${D.meta.updatedAt}</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-            ${D.meta.sources.map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
+            ${D.meta.sources.slice(0, 4).map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
+            <button type="button" class="tag" data-jump="14" style="background:rgba(147,197,253,0.22);color:#ffffff;border:1px solid rgba(147,197,253,0.4);">+ ${D.meta.sources.length - 4}종 전체 지침 보기 →</button>
           </div>
         </div>
 
@@ -527,6 +530,14 @@
                 .join("")}
             </tbody>
           </table>
+        </div>
+        <div class="box">
+          <h3>주 계좌 및 회계 관리 핵심 규정 (S-42b)</h3>
+          <ul class="clean-list">
+            <li><strong>담당 및 감독:</strong> 연락 담당 회중의 회계의 종이 회계 업무를 돌보며, 연락 담당 회중의 서기가 감독합니다 (S-42b 1항).</li>
+            <li><strong>지불 권한 분리:</strong> 장로의 회들 전체가 2~5명의 지불 승인자를 선정하며, 회계의 종에게는 지불 권한을 주지 않습니다 (S-42b 4항).</li>
+            <li><strong>장부 및 보고:</strong> 「회계 용지」(S-26)와 「월 회계 보고」(S-44)를 사용하며, 서기는 월 내역서 확인·약식 서명 후 회계의 종에게 전달합니다 (S-42b 5~6항).</li>
+          </ul>
         </div>
       </section>
     `);
@@ -780,71 +791,86 @@
     if (!container) return;
     const currentData = D.monthlySchedule.find((m) => m.month === selectedMonth);
     container.innerHTML = `
-      <div class="month-grid">
-        ${D.monthlySchedule
-          .map((m) => {
-            const isSel = m.month === selectedMonth;
-            const hasAudit = [3, 6, 9, 12].includes(m.month);
-            const hasWater = [1, 4, 7, 10].includes(m.month);
-            const hasSpecial = m.month === 5 || m.month === 7;
-            return `<button class="month-cell ${isSel ? "active" : ""}" data-month="${m.month}">
-              <div class="m-num">${m.month}월</div>
-              <div class="m-cong">${m.cong}</div>
-              <div class="m-tags">
-                ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
-                ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
-                ${hasSpecial ? `<span class="tag" style="background:#ede9fe;color:#5b21b6;">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
-              </div>
-            </button>`;
-          })
-          .join("")}
+      <div class="pill-group" style="margin-bottom:14px;">
+        <button class="pill-btn ${calendarTab === "calendar" ? "active" : ""}" data-cal-tab="calendar">📅 월별 운영 캘린더</button>
+        <button class="pill-btn ${calendarTab === "audit" ? "active" : ""}" data-cal-tab="audit">✅ 정기 점검 & 결과 이력</button>
       </div>
-      <div class="box box-primary" style="margin-top:16px;">
-        <h3>${currentData.month}월 담당 회중: ${currentData.cong}</h3>
-        <ul class="clean-list">
-          ${currentData.tasks.map((t) => `<li>${t}</li>`).join("")}
-        </ul>
-      </div>
-      <div class="box" data-checklist-group style="margin-top:14px;">
-        <h3>정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시) <span class="check-badge">0 / 0</span></h3>
-        ${renderChecklist(D.periodicChecklist, "periodic_audit")}
-      </div>
-      <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
-          <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력 (Google 시트 연동)</h3>
-          <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
+      ${
+        calendarTab === "calendar"
+          ? `
+        <div class="month-grid">
+          ${D.monthlySchedule
+            .map((m) => {
+              const isSel = m.month === selectedMonth;
+              const hasAudit = [3, 6, 9, 12].includes(m.month);
+              const hasWater = [1, 4, 7, 10].includes(m.month);
+              const hasSpecial = m.month === 5 || m.month === 7;
+              return `<button class="month-cell ${isSel ? "active" : ""}" data-month="${m.month}">
+                <div class="m-num">${m.month}월</div>
+                <div class="m-cong">${m.cong}</div>
+                <div class="m-tags">
+                  ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
+                  ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
+                  ${hasSpecial ? `<span class="tag" style="background:#ede9fe;color:#5b21b6;">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
+                </div>
+              </button>`;
+            })
+            .join("")}
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>점검일자</th>
-              <th>주기</th>
-              <th>점검회중</th>
-              <th>점검 항목</th>
-              <th>점검자</th>
-              <th>결과</th>
-              <th>조치내용 · 비고</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${(D.inspectionLogs || [])
-              .map(
-                (log) => `<tr>
-                  <td style="white-space:nowrap;">${log.date}</td>
-                  <td><span class="tag">${log.cycle}</span></td>
-                  <td style="white-space:nowrap;">${log.cong || "-"}</td>
-                  <td><strong>${log.item}</strong></td>
-                  <td style="white-space:nowrap;">${log.inspector}</td>
-                  <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
-                  <td>${log.note || ""}</td>
-                </tr>`
-              )
-              .join("")}
-          </tbody>
-        </table>
-      </div>
+        <div class="box box-primary" style="margin-top:16px;">
+          <h3>${currentData.month}월 담당 회중: ${currentData.cong}</h3>
+          <ul class="clean-list">
+            ${currentData.tasks.map((t) => `<li>${t}</li>`).join("")}
+          </ul>
+        </div>`
+          : `
+        <div class="box" data-checklist-group>
+          <h3>정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시) <span class="check-badge">0 / 0</span></h3>
+          ${renderChecklist(D.periodicChecklist, "periodic_audit")}
+        </div>
+        <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력 (Google 시트 연동)</h3>
+            <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
+          </div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>점검일자</th>
+                <th>주기</th>
+                <th>점검회중</th>
+                <th>점검 항목</th>
+                <th>점검자</th>
+                <th>결과</th>
+                <th>조치내용 · 비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${(D.inspectionLogs || [])
+                .map(
+                  (log) => `<tr>
+                    <td style="white-space:nowrap;">${log.date}</td>
+                    <td><span class="tag">${log.cycle}</span></td>
+                    <td style="white-space:nowrap;">${log.cong || "-"}</td>
+                    <td><strong>${log.item}</strong></td>
+                    <td style="white-space:nowrap;">${log.inspector}</td>
+                    <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
+                    <td>${log.note || ""}</td>
+                  </tr>`
+                )
+                .join("")}
+            </tbody>
+          </table>
+        </div>`
+      }
     `;
     updateChecklistBadges();
+    container.querySelectorAll("[data-cal-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        calendarTab = btn.dataset.calTab;
+        renderCalendar();
+      });
+    });
     container.querySelectorAll("[data-month]").forEach((btn) => {
       btn.addEventListener("click", () => {
         selectedMonth = Number(btn.dataset.month);
@@ -1191,6 +1217,7 @@
     });
     els.presentBtn.addEventListener("click", togglePresentMode);
     els.menuToggle.addEventListener("click", () => els.sidebar.classList.toggle("open"));
+    els.sidebarBackdrop?.addEventListener("click", () => els.sidebar.classList.remove("open"));
     els.printBtn.addEventListener("click", () => window.print());
 
     els.sheetsBtn.addEventListener("click", () => {
@@ -1283,8 +1310,16 @@
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         goTo(currentIdx - 1);
-      } else if (e.key === "Escape" && els.appShell.classList.contains("present-mode")) {
-        togglePresentMode();
+      } else if (e.key === "Escape") {
+        if (!els.guidelineModal.hidden) {
+          els.guidelineModal.hidden = true;
+        } else if (!els.sheetsModal.hidden) {
+          els.sheetsModal.hidden = true;
+        } else if (els.sidebar.classList.contains("open")) {
+          els.sidebar.classList.remove("open");
+        } else if (els.appShell.classList.contains("present-mode")) {
+          togglePresentMode();
+        }
       }
     });
 
