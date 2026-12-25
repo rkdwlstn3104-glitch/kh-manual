@@ -240,7 +240,7 @@
 
   function openGuideline(code, mode = "pdf") {
     const docs = window.GUIDELINE_DOCS || {};
-    const key = Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무";
+    const key = docs[code] ? code : (Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무");
     const doc = docs[key];
     if (!doc) return;
     els.guidelineModalTitle.textContent = doc.title;
@@ -282,7 +282,7 @@
 
   function linkifyGuidelinesDOM(root) {
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    const re = /(S-289|S-288|S-287|S-179|S-46|S-42b|S-42|DC-82|TO-5(?!i)|S-5|운영위 업무|양돌)/g;
+    const re = /(S-289|S-288|S-287|S-179|S-46|S-42b|S-42|DC-82|TO-5i|TO-5|S-5|운영위 업무|양돌)/g;
     const nodes = [];
     let n;
     while ((n = walker.nextNode())) {
@@ -690,12 +690,12 @@
         ${slideHead("3. 안전·비상 대응", "보고·훈련·연례 점검 및 S-5 양식", "S-288 / S-5")}
         <div class="grid-2">
           <div class="box">
-            <h3>사건 보고 및 훈련 (S-288)</h3>
+            <h3>사건 보고 및 훈련 (S-288 / TO-5i)</h3>
             <ul class="clean-list">
-              <li><strong>보고 (TO-5i / TO-5):</strong> 심각·지속적 보안 문제 발생 시 즉시 법률부 연락 및 지부 사무실 보고.</li>
-              <li><strong>연간 안전 훈련 (매년 5월):</strong> 장로의 회 조정자 주관으로 S-289 골자를 사용하여 장로·안내인(회중 전체) 훈련.</li>
-              <li><strong>연례 점검:</strong> 연 1회 두 장로를 선정해 주·야간 시설 주변을 직접 돌며 안전 관리 계획 조정 필요성 검토.</li>
-              <li><strong>사고 후 검토:</strong> 안전 사고/위협 발생 시 관련 안내인과 사후 검토 모임 및 인근 회중·순회 감독자 공유.</li>
+              <li><strong>제한적 보고 (TO-5i 1~2항):</strong> 중대 사고(사망·영구 장애), 진행 중인 심각한 안전 문제, 법적 조치 위협 시 즉시 JW Hub로 법률부 연락. (중대 사고·법적 위협 시 면담·TO-5 작성 금지)</li>
+              <li><strong>일반 보고 (TO-5i 3~6·20항):</strong> 사고 발생 72시간 내 JW Hub로 TO-5 제출(의료비·재정 문의 24시간 내). TO-5 제출본은 미보관, 보충 서류 원본만 3년간 보관.</li>
+              <li><strong>연간 안전 훈련 (매년 5월):</strong> 장로의 회 조정자 주관으로 S-289 골자를 사용하여 장로·안내인(회중 전체) 훈련 (S-288 19항).</li>
+              <li><strong>연례 점검 & 사후 검토:</strong> 연 1회 선정된 두 장로 주·야간 순찰(S-288 21항), 사고 시 관련 안내인과 사후 검토 모임(S-288 20항).</li>
             </ul>
           </div>
           <div class="box box-primary">
