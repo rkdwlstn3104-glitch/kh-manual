@@ -53,6 +53,7 @@ window.MANUAL_DATA = {
       committee: "운영위원회",
       meetings: "집회시간_윤번",
       rotation: "윤번설정",
+      inspections: "점검이력",
       assets: "자산_AS",
       supplies: "비품목록"
     }
@@ -147,6 +148,10 @@ window.MANUAL_DATA = {
     "[연간 · 연 1회] 선정된 두 장로: 주·야간 시설 주변 순찰 및 안전 관리 계획(S-288) 검토 (S-288 21항)",
     "[연간 · 연 1회] 지정된 두 형제: 관할 경찰서 연락 및 감사 표시·우호적 관계 유지 (S-288 5항)",
     "[수시 · 변경 시] 회관 정보(S-5) 변경 보고, 사고(TO-5) 사후 검토, 사이버 보안(S-287) 점검"
+  ],
+
+  inspectionLogs: [
+    { date: "2026-12-20", cycle: "분기", item: "4분기 운영위 회계 검사 (S-42)", inspector: "3개 회중 운영위", result: "양호", note: "예시 데이터 — 시트에서 실제 기록 관리" }
   ],
 
   cleaning: {

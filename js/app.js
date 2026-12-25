@@ -124,7 +124,8 @@
       fetchSheetTab(sheetId, tabs.rotation || "윤번설정"),
       fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
       fetchSheetTab(sheetId, tabs.supplies || "비품목록"),
-      fetchSheetTab(sheetId, tabs.committee || "운영위원회")
+      fetchSheetTab(sheetId, tabs.committee || "운영위원회"),
+      fetchSheetTab(sheetId, tabs.inspections || "점검이력")
     ]);
 
     let updatedCount = 0;
@@ -191,6 +192,18 @@
         cong: r[1] || "",
         name: r[2] || "",
         phone: r[3] || "-"
+      }));
+      updatedCount++;
+    }
+
+    if (results[5].status === "fulfilled" && results[5].value.length > 1) {
+      D.inspectionLogs = results[5].value.slice(1).map((r) => ({
+        date: r[0] || "-",
+        cycle: r[1] || "-",
+        item: r[2] || "",
+        inspector: r[3] || "-",
+        result: r[4] || "-",
+        note: r[5] || ""
       }));
       updatedCount++;
     }
@@ -701,6 +714,38 @@
       <div class="box" data-checklist-group style="margin-top:14px;">
         <h3>정기 점검 통합 체크리스트 (분기 · 반기 · 연간 · 수시) <span class="check-badge">0 / 0</span></h3>
         ${renderChecklist(D.periodicChecklist, "periodic_audit")}
+      </div>
+      <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력 (Google 시트 연동)</h3>
+          <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>점검일자</th>
+              <th>주기</th>
+              <th>점검 항목</th>
+              <th>점검자</th>
+              <th>결과</th>
+              <th>조치내용 · 비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(D.inspectionLogs || [])
+              .map(
+                (log) => `<tr>
+                  <td style="white-space:nowrap;">${log.date}</td>
+                  <td><span class="tag">${log.cycle}</span></td>
+                  <td><strong>${log.item}</strong></td>
+                  <td style="white-space:nowrap;">${log.inspector}</td>
+                  <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
+                  <td>${log.note || ""}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
       </div>
     `;
     updateChecklistBadges();
