@@ -1,5 +1,9 @@
 (function () {
   const D = window.MANUAL_DATA;
+  if (!D) {
+    console.error("MANUAL_DATA is missing.");
+    return;
+  }
 
   const SLIDES = [
     { id: "cover", icon: "🏠", group: "기본 · 체계", title: "표지 & 이번 달 당번", ref: "종합 매뉴얼" },
@@ -111,13 +115,19 @@
 
   async function fetchSheetTab(sheetId, tabName) {
     const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(tabName)}`;
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const csv = await res.text();
-    if (csv.trim().startsWith("<!DOCTYPE") || csv.trim().startsWith("<html")) {
-      throw new Error("시트가 공개(링크 뷰어) 상태가 아닙니다.");
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const csv = await res.text();
+      if (csv.trim().startsWith("<!DOCTYPE") || csv.trim().startsWith("<html")) {
+        throw new Error("시트가 공개(링크 뷰어) 상태가 아닙니다.");
+      }
+      return parseCSV(csv);
+    } finally {
+      clearTimeout(timer);
     }
-    return parseCSV(csv);
   }
 
   async function syncFromGoogleSheets(rawInput, silent) {
@@ -379,26 +389,26 @@
     htmlParts.push(`
       <section class="slide-card" data-slide="cover">
         <div class="cover-hero">
-          <div style="font-size:12px;font-weight:700;color:#93c5fd;">KINGDOM HALL OPERATIONS MANUAL</div>
+          <div class="hero-kicker">KINGDOM HALL OPERATIONS MANUAL</div>
           <h1>${D.meta.title}</h1>
           <p>${D.meta.subtitle} · ${D.meta.updatedAt}</p>
-          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
-            ${D.meta.sources.slice(0, 4).map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
-            <button type="button" class="tag" data-jump="13" style="background:rgba(147,197,253,0.22);color:#ffffff;border:1px solid rgba(147,197,253,0.4);">+ ${D.meta.sources.length - 4}종 전체 지침 보기 →</button>
+          <div class="hero-tags">
+            ${D.meta.sources.slice(0, 4).map((s) => `<span class="tag hero-tag">${s}</span>`).join("")}
+            <button type="button" class="tag hero-tag-btn" data-jump="13">+ ${D.meta.sources.length - 4}종 전체 지침 보기 →</button>
           </div>
         </div>
 
         <div class="grid-2">
           <div class="box box-primary">
-            <h3>📅 이번 달(${monthInfo.month}월) 운영 당번</h3>
-            <p style="font-size:16px;font-weight:800;color:var(--primary);margin-bottom:6px;">담당 회중: ${monthInfo.cong}</p>
+            <h2 class="cover-subhead">📅 이번 달(${monthInfo.month}월) 운영 당번</h2>
+            <p style="font-size:16px;font-weight:800;color:var(--primary);margin:6px 0;">담당 회중: ${monthInfo.cong}</p>
             <ul class="clean-list">
               ${monthInfo.tasks.map((t) => `<li>${t}</li>`).join("")}
             </ul>
           </div>
           <div class="box box-danger">
-            <h3>🚨 긴급 신고 및 비상 대응</h3>
-            <p style="margin-bottom:8px;"><strong>범죄·침입:</strong> 112 &nbsp;|&nbsp; <strong>화재·응급환자:</strong> 119</p>
+            <h2 class="cover-subhead">🚨 긴급 신고 및 비상 대응</h2>
+            <p style="margin:6px 0 10px;"><strong>범죄·침입:</strong> 112 &nbsp;|&nbsp; <strong>화재·응급환자:</strong> 119</p>
             <button class="nav-pill sos-btn" data-jump="10" type="button">비상 대응 절차 바로 열기 →</button>
           </div>
         </div>
@@ -783,7 +793,7 @@
                 <div class="m-tags">
                   ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
                   ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
-                  ${hasSpecial ? `<span class="tag" style="background:#ede9fe;color:#5b21b6;">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
+                  ${hasSpecial ? `<span class="tag tag-violet">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
                 </div>
               </button>`;
             })
@@ -1092,9 +1102,9 @@
         lastGroup = s.group;
         groupHTML = `<div class="toc-group-label">${s.group}</div>`;
       }
-      return `${groupHTML}<button class="toc-item ${idx === currentIdx ? "active" : ""}" data-idx="${idx}">
+      return `${groupHTML}<button class="toc-item ${idx === currentIdx ? "active" : ""}" data-idx="${idx}" ${idx === currentIdx ? 'aria-current="page"' : ""}>
         <span class="toc-num">${String(idx + 1).padStart(2, "0")}</span>
-        <span class="toc-icon">${s.icon || "📄"}</span>
+        <span class="toc-icon" aria-hidden="true">${s.icon || "📄"}</span>
         <span>${s.title}</span>
       </button>`;
     }).join("");
@@ -1121,7 +1131,10 @@
     els.nextBtn.disabled = currentIdx === SLIDES.length - 1;
 
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.idx) === currentIdx);
+      const isActive = Number(btn.dataset.idx) === currentIdx;
+      btn.classList.toggle("active", isActive);
+      if (isActive) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
     });
     els.viewport.scrollTop = 0;
     history.replaceState(null, "", `#${meta.id}`);
@@ -1178,7 +1191,12 @@
 
   function updateMenuToggleLabel() {
     if (!els.menuToggle) return;
+    const isMobile = window.innerWidth <= 960;
+    const isOpen = isMobile
+      ? els.sidebar?.classList.contains("open")
+      : !els.appShell?.classList.contains("sidebar-collapsed");
     els.menuToggle.textContent = "☰";
+    els.menuToggle.setAttribute("aria-expanded", String(!!isOpen));
   }
 
   function toggleSidebarMenu() {
@@ -1200,24 +1218,24 @@
   }
 
   function bindGlobalEvents() {
-    els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
-    els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
-    els.sosBtn.addEventListener("click", () => {
+    els.prevBtn?.addEventListener("click", () => goTo(currentIdx - 1));
+    els.nextBtn?.addEventListener("click", () => goTo(currentIdx + 1));
+    els.sosBtn?.addEventListener("click", () => {
       goTo(10); // emergency slide
-      els.sidebar.classList.remove("open");
+      els.sidebar?.classList.remove("open");
     });
-    els.fontBtn.addEventListener("click", () => {
+    els.fontBtn?.addEventListener("click", () => {
       isFontLarge = !isFontLarge;
       localStorage.setItem("kh_font_large", isFontLarge ? "1" : "0");
       applyFontMode();
     });
-    els.presentBtn.addEventListener("click", togglePresentMode);
-    els.menuToggle.addEventListener("click", toggleSidebarMenu);
+    els.presentBtn?.addEventListener("click", togglePresentMode);
+    els.menuToggle?.addEventListener("click", toggleSidebarMenu);
     els.sidebarCloseBtn?.addEventListener("click", closeSidebarMenu);
     els.sidebarBackdrop?.addEventListener("click", closeSidebarMenu);
     window.addEventListener("resize", updateMenuToggleLabel);
     updateMenuToggleLabel();
-    els.printBtn.addEventListener("click", () => window.print());
+    els.printBtn?.addEventListener("click", () => window.print());
 
     els.sheetsBtn.addEventListener("click", () => {
       const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";

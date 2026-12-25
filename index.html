@@ -11,7 +11,7 @@
   <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-header">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+        <div class="flex-between">
           <div class="sidebar-badge">OPERATIONS MANUAL</div>
           <button class="sidebar-close-btn" id="sidebarCloseBtn" type="button" aria-label="목차 닫기">✕</button>
         </div>
@@ -64,18 +64,18 @@
         <h3 id="sheetsModalTitle">Google Sheets 실시간 연동</h3>
         <button class="nav-pill" id="closeSheetsModal" type="button">닫기</button>
       </div>
-      <p style="font-size:13.5px;color:var(--text-muted);">
+      <p class="muted-sm">
         구글 스프레드시트에 <strong>운영위원회, 집회시간_윤번, 윤번설정, 점검이력, 자산_AS, 비품목록</strong> 탭을 만들고
         <strong>‘링크가 있는 모든 사용자(뷰어)’</strong>로 공유한 뒤 아래에 시트 주소(URL) 또는 ID를 입력하세요.
       </p>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <label for="sheetUrlInput" style="font-size:13px;font-weight:700;">Google Sheets URL 또는 ID</label>
+      <div class="stack-sm">
+        <label for="sheetUrlInput" class="muted-sm" style="font-weight:700;color:var(--text-main);">Google Sheets URL 또는 ID</label>
         <input id="sheetUrlInput" type="text" placeholder="https://docs.google.com/spreadsheets/d/..." style="width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;" />
       </div>
-      <div id="sheetSyncStatus" style="font-size:12.5px;color:var(--text-muted);"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+      <div id="sheetSyncStatus" class="muted-xs"></div>
+      <div class="flex-between" style="justify-content:flex-end;">
         <button class="nav-pill" id="clearSheetBtn" type="button">연동 해제</button>
-        <button class="nav-pill" id="syncSheetBtn" type="button" style="background:var(--primary);color:#fff;border-color:var(--primary);">저장 및 동기화</button>
+        <button class="nav-pill btn-primary" id="syncSheetBtn" type="button">저장 및 동기화</button>
       </div>
     </div>
   </div>
