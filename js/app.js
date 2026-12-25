@@ -42,6 +42,7 @@
     fontBtn: document.getElementById("fontBtn"),
     presentBtn: document.getElementById("presentBtn"),
     menuToggle: document.getElementById("menuToggle"),
+    sidebarCloseBtn: document.getElementById("sidebarCloseBtn"),
     sidebarSearch: document.getElementById("sidebarSearch"),
     liveSearchResults: document.getElementById("liveSearchResults"),
     printBtn: document.getElementById("printBtn"),
@@ -1174,6 +1175,33 @@
     }
   }
 
+  function updateMenuToggleLabel() {
+    if (!els.menuToggle) return;
+    const isMobile = window.innerWidth <= 960;
+    const isOpen = isMobile
+      ? els.sidebar.classList.contains("open")
+      : !els.appShell.classList.contains("sidebar-collapsed");
+    els.menuToggle.textContent = isOpen ? "✕ 목차" : "☰ 목차";
+  }
+
+  function toggleSidebarMenu() {
+    if (window.innerWidth <= 960) {
+      els.sidebar.classList.toggle("open");
+    } else {
+      els.appShell.classList.toggle("sidebar-collapsed");
+    }
+    updateMenuToggleLabel();
+  }
+
+  function closeSidebarMenu() {
+    if (window.innerWidth <= 960) {
+      els.sidebar.classList.remove("open");
+    } else {
+      els.appShell.classList.add("sidebar-collapsed");
+    }
+    updateMenuToggleLabel();
+  }
+
   function bindGlobalEvents() {
     els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
@@ -1187,8 +1215,11 @@
       applyFontMode();
     });
     els.presentBtn.addEventListener("click", togglePresentMode);
-    els.menuToggle.addEventListener("click", () => els.sidebar.classList.toggle("open"));
-    els.sidebarBackdrop?.addEventListener("click", () => els.sidebar.classList.remove("open"));
+    els.menuToggle.addEventListener("click", toggleSidebarMenu);
+    els.sidebarCloseBtn?.addEventListener("click", closeSidebarMenu);
+    els.sidebarBackdrop?.addEventListener("click", closeSidebarMenu);
+    window.addEventListener("resize", updateMenuToggleLabel);
+    updateMenuToggleLabel();
     els.printBtn.addEventListener("click", () => window.print());
 
     els.sheetsBtn.addEventListener("click", () => {

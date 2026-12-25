@@ -1103,3 +1103,39 @@ body.font-large .guideline-sec p {
     display: none !important;
   }
 }
+
+/* Universal Sidebar Open/Close Toggle */
+.menu-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.menu-toggle:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.sidebar-close-btn {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.sidebar-close-btn:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+@media (min-width: 961px) {
+  .app-shell.sidebar-collapsed .sidebar {
+    display: none;
+  }
+}
