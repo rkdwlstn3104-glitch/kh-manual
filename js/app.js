@@ -142,7 +142,9 @@
       fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
       fetchSheetTab(sheetId, tabs.supplies || "비품목록"),
       fetchSheetTab(sheetId, tabs.committee || "운영위원회"),
-      fetchSheetTab(sheetId, tabs.inspections || "점검이력")
+      fetchSheetTab(sheetId, tabs.inspections || "점검이력"),
+      fetchSheetTab(sheetId, tabs.rotationMonthly || "월별윤번"),
+      fetchSheetTab(sheetId, tabs.financeRules || "재정기준")
     ]);
 
     let updatedCount = 0;
@@ -225,6 +227,45 @@
         result: r[hasCong ? 5 : 4] || "-",
         note: r[hasCong ? 6 : 5] || ""
       }));
+      updatedCount++;
+    }
+
+    if (results[6].status === "fulfilled" && results[6].value.length > 1) {
+      D.monthlySchedule = results[6].value.slice(1).map((r) => ({
+        month: Number(String(r[0] || "").replace(/[^0-9]/g, "")) || 1,
+        cong: r[1] || "-",
+        tasks: String(r[2] || "").split(/\s*\|\s*|\n/).map((t) => t.trim()).filter(Boolean)
+      }));
+      updatedCount++;
+    }
+
+    if (results[7].status === "fulfilled" && results[7].value.length > 1) {
+      const rows = results[7].value.slice(1);
+      const targets = rows.filter((r) => r[0] === "목표잔고");
+      const limits = rows.filter((r) => r[0] === "지출한도");
+      const fixed = rows.filter((r) => r[0] === "정기고정비");
+      if (targets.length) {
+        D.finance.targetBalance = {
+          serviceYear: targets[0][1] || D.finance.targetBalance.serviceYear,
+          committee: targets[0][2] || D.finance.targetBalance.committee,
+          totalMonthly: D.finance.targetBalance.totalMonthly,
+          note: targets[0][3] || D.finance.targetBalance.note
+        };
+      }
+      if (limits.length) {
+        D.finance.limits = limits.map((r) => ({
+          level: r[1] || "",
+          amount: r[2] || "",
+          note: r[3] || ""
+        }));
+      }
+      if (fixed.length) {
+        D.finance.fixedCosts = fixed.map((r) => ({
+          item: r[1] || "",
+          cost: r[2] || "",
+          cycle: r[3] || ""
+        }));
+      }
       updatedCount++;
     }
 
@@ -437,11 +478,13 @@
     `);
 
     // 1. Committee
+    const coreCommittee = D.committee.members.filter((m) => m.role.includes("운영 위원"));
+    const appointedRoles = D.committee.members.filter((m) => !m.role.includes("운영 위원"));
     htmlParts.push(`
       <section class="slide-card" data-slide="committee">
         ${slideHeadById("committee")}
         <div class="grid-3">
-          ${D.committee.members
+          ${(coreCommittee.length ? coreCommittee : D.committee.members.slice(0, 3))
             .map(
               (m) => `<div class="box box-primary">
                 <div style="font-size:12px;color:var(--primary);font-weight:700;">${m.cong}</div>
@@ -456,6 +499,27 @@
             )
             .join("")}
         </div>
+        ${
+          appointedRoles.length
+            ? `<div class="box" style="overflow-x:auto;">
+                <h3>지정 담당자 현황 (운영위원회 시트 연동)</h3>
+                <table class="data-table">
+                  <thead><tr><th>직책</th><th>회중</th><th>성명 / 연락처</th></tr></thead>
+                  <tbody>
+                    ${appointedRoles
+                      .map(
+                        (m) => `<tr>
+                          <td><strong>${m.role}</strong></td>
+                          <td>${m.cong}</td>
+                          <td>${m.name}${m.phone && m.phone !== "-" ? ` · <a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button>` : ""}</td>
+                        </tr>`
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>`
+            : ""
+        }
         <div class="grid-2">
           <div class="box">
             <h3>핵심 직무 및 책임</h3>

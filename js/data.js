@@ -60,6 +60,8 @@ window.MANUAL_DATA = {
       committee: "운영위원회",
       meetings: "집회시간_윤번",
       rotation: "윤번설정",
+      rotationMonthly: "월별윤번",
+      financeRules: "재정기준",
       inspections: "점검이력",
       assets: "자산_AS",
       supplies: "비품목록"
