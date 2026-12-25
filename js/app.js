@@ -521,13 +521,17 @@
           </table>
         </div>
         <div class="box box-accent" style="overflow-x:auto;">
-          <h3>회중별 집회 시간·윤번 및 월 헌금액 (S-46 합의서 연동)</h3>
+          <h3>회중별 월 운영위 부담금 (S-46 합의서 기준)</h3>
           <table class="data-table">
-            <thead><tr><th>회중명</th><th>평일 집회</th><th>주말 집회</th><th>월 헌금액</th></tr></thead>
+            <thead><tr><th>회중명</th><th>월 헌금액 (운영위 부담금)</th></tr></thead>
             <tbody>
               ${D.committee.agreementSummary
-                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.weekday}</td><td>${a.weekend}</td><td>${a.contribution}</td></tr>`)
+                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.contribution}</td></tr>`)
                 .join("")}
+              <tr style="background:var(--bg-card);font-weight:700;">
+                <td>합계</td>
+                <td>${D.finance.targetBalance.totalMonthly}</td>
+              </tr>
             </tbody>
           </table>
         </div>
