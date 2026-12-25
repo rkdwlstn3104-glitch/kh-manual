@@ -413,7 +413,7 @@
         ${slideHead("1. 운영 거버넌스", "재정 및 지출 결의 기준", "S-42 / S-46")}
         <div class="box box-primary">
           <h3>승인된 목표 잔고 (${D.finance.targetBalance.serviceYear})</h3>
-          <p><strong>운영위 목표 잔고:</strong> ${D.finance.targetBalance.committee} &nbsp;|&nbsp; <strong>회중 목표 잔고:</strong> ${D.finance.targetBalance.congregation} &nbsp;|&nbsp; <strong>월 운영위 부담금 합계:</strong> ${D.finance.targetBalance.totalMonthly} <span style="font-size:12px;color:var(--text-muted);">(${D.finance.targetBalance.note})</span></p>
+          <p><strong>운영위 목표 잔고:</strong> ${D.finance.targetBalance.committee} &nbsp;|&nbsp; <strong>월 운영위 부담금 합계:</strong> ${D.finance.targetBalance.totalMonthly} <span style="font-size:12px;color:var(--text-muted);">(${D.finance.targetBalance.note})</span></p>
         </div>
         <div class="grid-3">
           ${D.finance.limits

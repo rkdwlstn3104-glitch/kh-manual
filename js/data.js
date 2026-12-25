@@ -102,7 +102,6 @@ window.MANUAL_DATA = {
     targetBalance: {
       serviceYear: "2027 봉사 연도",
       committee: "4,800,000원",
-      congregation: "4,000,000원",
       totalMonthly: "1,558,000원",
       note: "월평균 지출의 2~3배 기준 승인됨"
     },
