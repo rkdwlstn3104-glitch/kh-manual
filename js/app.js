@@ -61,6 +61,7 @@
     sheetSyncStatus: document.getElementById("sheetSyncStatus"),
     syncSheetBtn: document.getElementById("syncSheetBtn"),
     clearSheetBtn: document.getElementById("clearSheetBtn"),
+    openCurrentSheetLink: document.getElementById("openCurrentSheetLink"),
     guidelineModal: document.getElementById("guidelineModal"),
     guidelineModalTitle: document.getElementById("guidelineModalTitle"),
     guidelineModalMeta: document.getElementById("guidelineModalMeta"),
@@ -616,6 +617,7 @@
                   </tbody>
                 </table>
                 ${syncNote("운영위원회")}
+                <p class="muted-xs" style="margin-top:4px;">※ 데이터 수정(편집 권한자 전용): <a class="g-link" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">운영위원 시트 관리 ↗</a></p>
               </div>`
             : ""
         }
@@ -1507,6 +1509,14 @@
         const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
         els.sheetUrlInput.value = savedId;
         els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
+        if (els.openCurrentSheetLink) {
+          if (savedId) {
+            els.openCurrentSheetLink.href = `https://docs.google.com/spreadsheets/d/${savedId}/edit`;
+            els.openCurrentSheetLink.hidden = false;
+          } else {
+            els.openCurrentSheetLink.hidden = true;
+          }
+        }
         els.sheetsModal.hidden = false;
       }
 
