@@ -759,7 +759,6 @@
     els.viewport.innerHTML = htmlParts.join("");
     linkifyGuidelinesDOM(els.viewport);
     updateChecklistBadges();
-    linkifyGuidelinesDOM(container);
   }
 
   function slideHeadById(id) {
