@@ -86,9 +86,9 @@ window.MANUAL_DATA = {
       "장로의 회 최신 결정 사항 반영하여 합의서 주기적 갱신 (양돌 20항 / 7월 승인 연계)"
     ],
     agreementSummary: [
-      { cong: "부천중동서부 (연락 담당)", weekday: "목요일 (시간 기입)", weekend: "일요일 오후 1:00", contribution: "월 헌금액 기입" },
-      { cong: "부천중동남부", weekday: "평일 요일·시간 기입", weekend: "주말 요일·시간 기입", contribution: "월 헌금액 기입" },
-      { cong: "부천중국어", weekday: "평일 요일·시간 기입", weekend: "주말 요일·시간 기입", contribution: "월 헌금액 기입" }
+      { cong: "부천중동서부 (연락 담당)", weekday: "목요일 오후 7:30", weekend: "일요일 오후 1:00", contribution: "515,000원" },
+      { cong: "부천중동남부", weekday: "목요일 오후 7:30", weekend: "일요일 오후 4:00", contribution: "534,000원" },
+      { cong: "부천중국어", weekday: "수요일 오후 7:30", weekend: "일요일 오전 10:00", contribution: "509,000원" }
     ],
     meetingRotation: {
       year: "2026년",
@@ -99,6 +99,13 @@ window.MANUAL_DATA = {
   },
 
   finance: {
+    targetBalance: {
+      serviceYear: "2027 봉사 연도",
+      committee: "4,800,000원",
+      congregation: "4,000,000원",
+      totalMonthly: "1,558,000원",
+      note: "월평균 지출의 2~3배 기준 승인됨"
+    },
     limits: [
       {
         level: "운영위 조정자 단독 승인 (운영위 업무 18.1항)",
