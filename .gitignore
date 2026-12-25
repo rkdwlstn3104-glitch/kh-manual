@@ -1,6 +1,7 @@
-# 원본 문서(PDF, DOCX)는 공개 저장소에 올라가지 않도록 제외
+# 원본 문서(PDF, DOCX)는 공개 저장소에 올라가지 않도록 제외 (단, docs/ 내 PDF 뷰어용 파일은 포함)
 *.pdf
 *.PDF
+!docs/*.pdf
 *.docx
 *.doc
 

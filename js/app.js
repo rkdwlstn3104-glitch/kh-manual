@@ -236,21 +236,45 @@
     }
   }
 
-  function openGuideline(code) {
+  function openGuideline(code, mode = "pdf") {
     const docs = window.GUIDELINE_DOCS || {};
     const key = Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무";
     const doc = docs[key];
     if (!doc) return;
     els.guidelineModalTitle.textContent = doc.title;
     els.guidelineModalMeta.textContent = doc.meta;
-    els.guidelineModalBody.innerHTML = doc.sections
-      .map(
-        (sec) => `<div class="guideline-sec">
-          <h4>${sec.heading}</h4>
-          ${sec.body.map((p) => `<p>${p}</p>`).join("")}
-        </div>`
-      )
-      .join("");
+
+    const pdfUrl = doc.pdf ? encodeURI(doc.pdf) : "";
+    const toolbar = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+        <div class="pill-group">
+          ${pdfUrl ? `<button type="button" class="pill-btn ${mode === "pdf" ? "active" : ""}" data-gmode="pdf" data-gcode="${key}">📄 PDF 원문 보기</button>` : ""}
+          <button type="button" class="pill-btn ${mode === "summary" || !pdfUrl ? "active" : ""}" data-gmode="summary" data-gcode="${key}">📝 핵심 요약 보기</button>
+        </div>
+        ${pdfUrl ? `<a class="nav-pill" href="${pdfUrl}" target="_blank" rel="noopener">새 탭에서 PDF 열기 ↗</a>` : ""}
+      </div>
+    `;
+
+    if (mode === "pdf" && pdfUrl) {
+      els.guidelineModalBody.style.flex = "1";
+      els.guidelineModalBody.innerHTML = `
+        ${toolbar}
+        <iframe class="pdf-frame" src="${pdfUrl}#view=FitH" title="${doc.title}"></iframe>
+      `;
+    } else {
+      els.guidelineModalBody.style.flex = "1";
+      els.guidelineModalBody.innerHTML = `
+        ${toolbar}
+        ${doc.sections
+          .map(
+            (sec) => `<div class="guideline-sec">
+              <h4>${sec.heading}</h4>
+              ${sec.body.map((p) => `<p>${p}</p>`).join("")}
+            </div>`
+          )
+          .join("")}
+      `;
+    }
     els.guidelineModal.hidden = false;
   }
 
@@ -1236,7 +1260,10 @@
       if (copyBtn) copyText(copyBtn.dataset.copy);
 
       const gBtn = e.target.closest("[data-guideline]");
-      if (gBtn) openGuideline(gBtn.dataset.guideline);
+      if (gBtn) openGuideline(gBtn.dataset.guideline, "pdf");
+
+      const gModeBtn = e.target.closest("[data-gmode]");
+      if (gModeBtn) openGuideline(gModeBtn.dataset.gcode, gModeBtn.dataset.gmode);
     });
 
     document.addEventListener("change", (e) => {

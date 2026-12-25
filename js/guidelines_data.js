@@ -3,6 +3,7 @@ window.GUIDELINE_DOCS = {
   "운영위 업무": {
     title: "왕국회관 운영 위원회 업무 (근거 지침: 양돌 15-20)",
     meta: "2026-01-01 기준 · 3개 회중(부천중동서부·부천중동남부·부천중국어)",
+    pdf: "docs/왕국회관 운영 위원회 업무.pdf",
     sections: [
       {
         heading: "15~17항 · 운영 위원회 구성 및 안전 조정자",
@@ -41,6 +42,7 @@ window.GUIDELINE_DOCS = {
   "S-46": {
     title: "S-46-KO · 왕국회관 합의서",
     meta: "S-46-KO 4/21 · 공동 사용 회중 장로의 회 합의 양식",
+    pdf: "docs/S-46_KO.pdf",
     sections: [
       {
         heading: "문서 구성 항목",
@@ -65,6 +67,7 @@ window.GUIDELINE_DOCS = {
   "S-288": {
     title: "S-288-KO · 왕국회관 안전 관리 계획",
     meta: "S-288-KO 1/26 · 일반 안전, 안내인, 비상 대응, 대피·훈련·점검",
+    pdf: "docs/S-288_KO.pdf",
     sections: [
       {
         heading: "1~6항 · 일반 안전 및 열쇠 관리",
@@ -107,6 +110,7 @@ window.GUIDELINE_DOCS = {
   "S-287": {
     title: "S-287-KO · 왕국회관 사이버 보안 지침",
     meta: "S-287-KO 7/24 · 계정, 하드웨어/SW, 인터넷·VoIP",
+    pdf: "docs/S-287_KO.pdf",
     sections: [
       {
         heading: "1~8항 · 계정 보안",
@@ -137,6 +141,7 @@ window.GUIDELINE_DOCS = {
   "S-5": {
     title: "S-5-KO · 왕국회관 정보 양식",
     meta: "S-5-KO 3/19 · 지부 봉사부 제출용",
+    pdf: "docs/S-5_KO.pdf",
     sections: [
       {
         heading: "작성 및 제출 기준",
