@@ -152,31 +152,24 @@
 
     if (results[2].status === "fulfilled" && results[2].value.length > 1) {
       const headers = results[2].value[0].map((h) => h.trim());
-      const idxOf = (name, fallback) => {
-        const i = headers.indexOf(name);
-        return i >= 0 ? i : fallback;
+      const col = (name) => headers.indexOf(name);
+      const get = (r, name, fallback = "-") => {
+        const idx = col(name);
+        return idx >= 0 && r[idx] ? r[idx] : fallback;
       };
-      const hasQty = headers.includes("수량");
-      const iCat = idxOf("구분", 0);
-      const iName = idxOf("자산명", 1);
-      const iQty = hasQty ? idxOf("수량", 2) : -1;
-      const iLoc = idxOf("설치위치", hasQty ? 3 : 2);
-      const iModel = idxOf("모델규격", hasQty ? 4 : 3);
-      const iCycle = idxOf("점검교체주기", hasQty ? 5 : 4);
-      const iVendor = idxOf("업체담당자", hasQty ? 6 : 5);
-      const iPhone = idxOf("연락처", hasQty ? 7 : 6);
-      const iNote = idxOf("비고", hasQty ? 8 : 7);
 
       D.assets = results[2].value.slice(1).map((r) => ({
-        category: r[iCat] || "기타",
-        name: r[iName] || "",
-        qty: iQty >= 0 ? (r[iQty] || "-") : "-",
-        location: r[iLoc] || "-",
-        model: r[iModel] || "-",
-        cycle: r[iCycle] || "-",
-        vendor: r[iVendor] || "-",
-        phone: r[iPhone] || "-",
-        note: r[iNote] || ""
+        category: get(r, "구분", "기타"),
+        name: get(r, "자산명", ""),
+        qty: get(r, "수량", "-"),
+        maker: get(r, "제조사", "-"),
+        model: get(r, "모델규격", "-"),
+        installedAt: get(r, "설치일자", "-"),
+        cost: get(r, "구입금액", "-"),
+        cycle: get(r, "점검교체주기", "-"),
+        vendor: get(r, "업체담당자", "-"),
+        phone: get(r, "연락처", "-"),
+        note: get(r, "비고", "")
       }));
       updatedCount++;
     }
@@ -843,9 +836,10 @@
           <thead>
             <tr>
               <th>구분</th>
-              <th>자산명 (위치)</th>
+              <th>자산명</th>
               <th>수량</th>
-              <th>모델 / 규격</th>
+              <th>제조사 / 모델·규격</th>
+              <th>설치일 / 구입금액</th>
               <th>점검·교체 주기</th>
               <th>A/S 및 관리 연락처</th>
               <th>비고</th>
@@ -856,9 +850,16 @@
               .map(
                 (a) => `<tr>
                   <td><span class="tag">${a.category}</span></td>
-                  <td><strong>${a.name}</strong><div style="font-size:11.5px;color:var(--text-light);">${a.location}</div></td>
+                  <td><strong>${a.name}</strong></td>
                   <td>${a.qty || "-"}</td>
-                  <td>${a.model}</td>
+                  <td>
+                    ${a.maker && a.maker !== "-" ? `<div style="font-size:12px;font-weight:700;color:var(--text-main);">${a.maker}</div>` : ""}
+                    <div>${a.model || "-"}</div>
+                  </td>
+                  <td>
+                    <div>${a.installedAt || "-"}</div>
+                    ${a.cost && a.cost !== "-" ? `<div style="font-size:12px;color:var(--text-muted);">${a.cost}</div>` : ""}
+                  </td>
                   <td>${a.cycle}</td>
                   <td>
                     <div>${a.vendor}</div>
@@ -868,7 +869,7 @@
                         : ""
                     }
                   </td>
-                  <td>${a.note}</td>
+                  <td>${a.note || ""}</td>
                 </tr>`
               )
               .join("")}
