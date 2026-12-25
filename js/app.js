@@ -12,7 +12,6 @@
     { id: "supplies", group: "2. 청소·유지보수", title: "비품 구매 및 연락처", ref: "발주처 / 협력업체" },
     { id: "assets", group: "2. 청소·유지보수", title: "주요 자산 및 A/S 업체", ref: "설비 / 유지보수" },
     { id: "safety-general", group: "3. 안전·비상 대응", title: "일반 안전 및 열쇠 관리", ref: "S-288 1~6항" },
-    { id: "usher-timeline", group: "3. 안전·비상 대응", title: "안내인 시간대별 임무", ref: "S-288 7~9항" },
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
     { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" },
@@ -384,7 +383,7 @@
           <p>${D.meta.subtitle} · ${D.meta.updatedAt}</p>
           <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
             ${D.meta.sources.slice(0, 4).map((s) => `<span class="tag" style="background:rgba(255,255,255,0.14);color:#e2e8f0;">${s}</span>`).join("")}
-            <button type="button" class="tag" data-jump="14" style="background:rgba(147,197,253,0.22);color:#ffffff;border:1px solid rgba(147,197,253,0.4);">+ ${D.meta.sources.length - 4}종 전체 지침 보기 →</button>
+            <button type="button" class="tag" data-jump="13" style="background:rgba(147,197,253,0.22);color:#ffffff;border:1px solid rgba(147,197,253,0.4);">+ ${D.meta.sources.length - 4}종 전체 지침 보기 →</button>
           </div>
         </div>
 
@@ -399,7 +398,7 @@
           <div class="box box-danger">
             <h3>🚨 긴급 신고 및 비상 대응</h3>
             <p style="margin-bottom:8px;"><strong>범죄·침입:</strong> 112 &nbsp;|&nbsp; <strong>화재·응급환자:</strong> 119</p>
-            <button class="nav-pill sos-btn" data-jump="11" type="button">비상 대응 절차 바로 열기 →</button>
+            <button class="nav-pill sos-btn" data-jump="10" type="button">비상 대응 절차 바로 열기 →</button>
           </div>
         </div>
 
@@ -416,7 +415,7 @@
             <strong>3. 안전 관리 & 비상 대응 (S-288)</strong>
             <span>열쇠 관리, 안내인 타임라인, 화재·응급·보안 상황 대처</span>
           </button>
-          <button class="quick-btn" data-jump="13">
+          <button class="quick-btn" data-jump="12">
             <strong>4. 사이버 보안 지침 (S-287)</strong>
             <span>회중별 계정 분리, 패스프레이즈, 와이파이·장비 보안</span>
           </button>
@@ -640,38 +639,6 @@
               <li>지정된 두 형제가 <strong>연 1회 관할 경찰서</strong>에 연락하여 감사를 표하고 우호적 관계 유지 (S-288 5항).</li>
             </ul>
           </div>
-        </div>
-      </section>
-    `);
-
-    // 9. Usher Timeline
-    htmlParts.push(`
-      <section class="slide-card" data-slide="usher-timeline">
-        ${slideHead("3. 안전·비상 대응", "안내인 시간대별 임무 타임라인", "S-288 7~9항")}
-        <div class="box" style="overflow-x:auto;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width:18%;">시간대</th>
-                <th style="width:41%;">출입구 안내인</th>
-                <th style="width:41%;">청중석 안내인</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${D.usherTimeline
-                .map(
-                  (t) => `<tr>
-                    <td><strong>${t.time}</strong></td>
-                    <td>${t.entrance}</td>
-                    <td>${t.hall}</td>
-                  </tr>`
-                )
-                .join("")}
-            </tbody>
-          </table>
-        </div>
-        <div class="box box-warn">
-          <p><strong>공통 원칙:</strong> 집회마다 출입구·청중석 안내인을 최소 1명씩 배정하되, 안내인으로 훈련받은 형제 모두가 잠재적 위협을 살피고 대응할 준비를 갖춥니다.</p>
         </div>
       </section>
     `);
@@ -1211,7 +1178,7 @@
     els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
     els.sosBtn.addEventListener("click", () => {
-      goTo(11); // emergency slide
+      goTo(10); // emergency slide
       els.sidebar.classList.remove("open");
     });
     els.fontBtn.addEventListener("click", () => {
