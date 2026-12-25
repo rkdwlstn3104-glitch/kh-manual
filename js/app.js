@@ -441,7 +441,7 @@
     // 1. Committee
     htmlParts.push(`
       <section class="slide-card" data-slide="committee">
-        ${slideHead("1. 운영 거버넌스", "운영 위원회 구성 및 역할", "양돌 15-20 / S-46")}
+        ${slideHeadById("committee")}
         <div class="grid-3">
           ${D.committee.members
             .map(
@@ -495,7 +495,7 @@
     // 2. Calendar
     htmlParts.push(`
       <section class="slide-card" data-slide="calendar">
-        ${slideHead("1. 운영 거버넌스", "연간·월간 운영 캘린더", "윤번 및 정기 일정")}
+        ${slideHeadById("calendar")}
         <div id="calendarContainer"></div>
       </section>
     `);
@@ -503,7 +503,7 @@
     // 3. Finance
     htmlParts.push(`
       <section class="slide-card" data-slide="finance">
-        ${slideHead("1. 운영 거버넌스", "재정 · 지출 기준", "S-42b / S-46")}
+        ${slideHeadById("finance")}
         <div id="financeContainer"></div>
       </section>
     `);
@@ -511,7 +511,7 @@
     // 4. Cleaning (KR/CN toggle)
     htmlParts.push(`
       <section class="slide-card" data-slide="cleaning">
-        ${slideHead("2. 청소·유지보수", "집회 전·후 청소 지침", "한/중 전환 지원")}
+        ${slideHeadById("cleaning")}
         <div id="cleaningContainer"></div>
       </section>
     `);
@@ -519,7 +519,7 @@
     // 5. Floor Waxing
     htmlParts.push(`
       <section class="slide-card" data-slide="waxing">
-        ${slideHead("2. 청소·유지보수", "바닥 왁스 작업 가이드", "6단계 표준 절차")}
+        ${slideHeadById("waxing")}
         <div style="display:flex;flex-direction:column;gap:10px;">
           ${D.waxingSteps
             .map(
@@ -542,7 +542,7 @@
     // 6. Waste
     htmlParts.push(`
       <section class="slide-card" data-slide="waste">
-        ${slideHead("2. 청소·유지보수", "쓰레기 분리배출 요령", "부천시 배출 기준")}
+        ${slideHeadById("waste")}
         <div class="grid-3">
           ${D.wasteRules
             .map(
@@ -567,7 +567,7 @@
     // 7. Supplies
     htmlParts.push(`
       <section class="slide-card" data-slide="supplies">
-        ${slideHead("2. 청소·유지보수", "비품 구매 목록", "발주처 / 구매 링크")}
+        ${slideHeadById("supplies")}
         <div id="suppliesContainer"></div>
       </section>
     `);
@@ -575,7 +575,7 @@
     // 8. Assets & A/S
     htmlParts.push(`
       <section class="slide-card" data-slide="assets">
-        ${slideHead("2. 청소·유지보수", "주요 자산 및 A/S 업체 관리", "설비 / 유지보수")}
+        ${slideHeadById("assets")}
         <div id="assetsContainer"></div>
       </section>
     `);
@@ -583,7 +583,7 @@
     // 8. Safety General
     htmlParts.push(`
       <section class="slide-card" data-slide="safety-general">
-        ${slideHead("3. 안전·비상 대응", "일반 안전 및 열쇠/출입 관리", "S-288 1~6항")}
+        ${slideHeadById("safety-general")}
         <div class="grid-2">
           <div class="box">
             <h3>출입구 개방 및 잠금 원칙 (S-288 1~2·4항)</h3>
@@ -609,7 +609,7 @@
     // 10. Emergency Flows
     htmlParts.push(`
       <section class="slide-card" data-slide="emergency">
-        ${slideHead("3. 안전·비상 대응", "방해 요인 및 비상 상황 대처", "S-288 10~18항")}
+        ${slideHeadById("emergency")}
         <div id="emergencyContainer"></div>
       </section>
     `);
@@ -617,7 +617,7 @@
     // 11. Safety Review & S-5
     htmlParts.push(`
       <section class="slide-card" data-slide="safety-review">
-        ${slideHead("3. 안전·비상 대응", "사고 보고(TO-5i) 및 회관 정보(S-5)", "TO-5i / TO-5 / S-5")}
+        ${slideHeadById("safety-review")}
         <div class="grid-2">
           <div class="box">
             <h3>사고 보고 절차 (TO-5i / TO-5)</h3>
@@ -641,7 +641,7 @@
     // 12. Cybersecurity (Combined 1 slide)
     htmlParts.push(`
       <section class="slide-card" data-slide="cybersecurity">
-        ${slideHead("4. IT·사이버 보안", "사이버 보안 지침 통합", "S-287 1~23항")}
+        ${slideHeadById("cybersecurity")}
         <div class="grid-2">
           <div class="box" data-checklist-group>
             <h3>계정·패스워드 보안 <span class="check-badge">0 / 0</span></h3>
@@ -661,7 +661,7 @@
     // 13. Guidelines (Tab-based)
     htmlParts.push(`
       <section class="slide-card" data-slide="guidelines">
-        ${slideHead("부록", "근거 지침 · 서류철", "문서 / 기록 관리")}
+        ${slideHeadById("guidelines")}
         <div id="guidelinesContainer"></div>
       </section>
     `);
@@ -671,13 +671,14 @@
     updateChecklistBadges();
   }
 
-  function slideHead(kicker, title, ref) {
+  function slideHeadById(id) {
+    const s = SLIDES.find((item) => item.id === id) || { group: "", title: "", ref: "" };
     return `<div class="slide-head">
       <div>
-        <div class="slide-kicker">${kicker}</div>
-        <h2 class="slide-title">${title}</h2>
+        <div class="slide-kicker">${s.group}</div>
+        <h2 class="slide-title">${s.title}</h2>
       </div>
-      <span class="slide-ref">${ref}</span>
+      <span class="slide-ref">${s.ref}</span>
     </div>`;
   }
 
