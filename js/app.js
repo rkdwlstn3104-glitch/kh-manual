@@ -61,7 +61,7 @@
     sheetSyncStatus: document.getElementById("sheetSyncStatus"),
     syncSheetBtn: document.getElementById("syncSheetBtn"),
     clearSheetBtn: document.getElementById("clearSheetBtn"),
-    openCurrentSheetLink: document.getElementById("openCurrentSheetLink"),
+    sheetManageBtn: document.getElementById("sheetManageBtn"),
     guidelineModal: document.getElementById("guidelineModal"),
     guidelineModalTitle: document.getElementById("guidelineModalTitle"),
     guidelineModalMeta: document.getElementById("guidelineModalMeta"),
@@ -617,7 +617,6 @@
                   </tbody>
                 </table>
                 ${syncNote("운영위원회")}
-                <p class="muted-xs" style="margin-top:4px;">※ 데이터 수정(편집 권한자 전용): <a class="g-link" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">운영위원 시트 관리 ↗</a></p>
               </div>`
             : ""
         }
@@ -1476,12 +1475,16 @@
       }
       localStorage.setItem("kh_sheet_id", id);
       const ok = await syncFromGoogleSheets(id, false);
-      if (ok) els.sheetsModal.hidden = true;
+      if (ok) {
+        updateSheetManageLink();
+        els.sheetsModal.hidden = true;
+      }
     });
 
     els.clearSheetBtn.addEventListener("click", () => {
       localStorage.removeItem("kh_sheet_id");
       els.sheetUrlInput.value = "";
+      updateSheetManageLink();
       els.sheetSyncStatus.textContent = "연동을 해제했습니다. 새로고침 시 기본 데이터로 돌아갑니다.";
       showToast("시트 연동 해제됨");
     });
@@ -1509,14 +1512,6 @@
         const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
         els.sheetUrlInput.value = savedId;
         els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
-        if (els.openCurrentSheetLink) {
-          if (savedId) {
-            els.openCurrentSheetLink.href = `https://docs.google.com/spreadsheets/d/${savedId}/edit`;
-            els.openCurrentSheetLink.hidden = false;
-          } else {
-            els.openCurrentSheetLink.hidden = true;
-          }
-        }
         els.sheetsModal.hidden = false;
       }
 
@@ -1580,7 +1575,19 @@
     }, { passive: true });
   }
 
+  function updateSheetManageLink() {
+    if (!els.sheetManageBtn) return;
+    const activeId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    if (activeId) {
+      els.sheetManageBtn.href = `https://docs.google.com/spreadsheets/d/${activeId}/edit`;
+      els.sheetManageBtn.hidden = false;
+    } else {
+      els.sheetManageBtn.hidden = true;
+    }
+  }
+
   function init() {
+    updateSheetManageLink();
     applyFontMode();
     renderTOC();
     buildSlidesHTML();
