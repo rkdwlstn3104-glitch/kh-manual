@@ -15,7 +15,7 @@
     { id: "waste", icon: "♻️", group: "청소 · 시설 관리", title: "쓰레기 분리배출", ref: "부천시 배출 기준" },
     { id: "supplies", icon: "🛒", group: "청소 · 시설 관리", title: "비품 구매 목록", ref: "발주처 / 구매 링크" },
     { id: "assets", icon: "🧰", group: "청소 · 시설 관리", title: "주요 자산 · A/S", ref: "설비 / 유지보수" },
-    { id: "safety-general", icon: "🔐", group: "안전 · 보안 · 부록", title: "일반 안전 · 열쇠", ref: "S-288 1~6항" },
+    { id: "safety-general", icon: "🔐", group: "안전 · 보안 · 부록", title: "일반 안전 · 출입 관리", ref: "S-288 1~4항" },
     { id: "emergency", icon: "🚨", group: "안전 · 보안 · 부록", title: "방해 · 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", icon: "📋", group: "안전 · 보안 · 부록", title: "사고 보고 · S-5", ref: "TO-5i / TO-5 / S-5" },
     { id: "cybersecurity", icon: "🛡️", group: "안전 · 보안 · 부록", title: "사이버 보안 지침", ref: "S-287 1~23항" },
@@ -584,24 +584,14 @@
     htmlParts.push(`
       <section class="slide-card" data-slide="safety-general">
         ${slideHeadById("safety-general")}
-        <div class="grid-2">
-          <div class="box">
-            <h3>출입구 개방 및 잠금 원칙 (S-288 1~2·4항)</h3>
-            <ul class="clean-list">
-              <li>회중 집회 시작 <strong>빠르면 30분 전</strong>부터 출입구 개방 — 문 여는 형제는 안내인 도착 전까지 수시 확인 (S-288 1항).</li>
-              <li><strong>소규모 사용 시 잠금 유지:</strong> 야외 봉사 모임, 성서 연구, 장로 모임, 청소 시에는 문을 계속 잠가 둠 (S-288 2항).</li>
-              <li>숭배를 위해 모인 사람들을 보호하는 일을 최우선으로 하며, 안전 사고 위험 행동을 선제적으로 파악 (S-288 4항).</li>
-            </ul>
-          </div>
-          <div class="box box-primary">
-            <h3>열쇠(번호키) 관리 및 지역 유대 (S-288 3·5항)</h3>
-            <ul class="clean-list">
-              <li><strong>회중 서기 책임:</strong> 열쇠 지급 시 출입구 안전 관리 계획 훈련 실시 및 지급 명단 작성·관리 (S-288 3항).</li>
-              <li><strong>이상 시 즉시 조치:</strong> 자격 상실 시 즉시 회수 요청, 분실·도난 시 자물쇠/비밀번호 교체 고려 (S-288 3항).</li>
-              <li><strong>지역 유대:</strong> 공동 지정된 두 형제가 관할 경찰서에 감사 표시 및 우호적 관계 유지 (S-288 5항).</li>
-            </ul>
-            <p style="margin-top:10px;font-size:12.5px;color:var(--text-muted);">※ 정기 점검 주기(6개월·연 1회)는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
-          </div>
+        <div class="box">
+          <h3>출입구 개방 및 잠금 원칙 (S-288 1~2·4항)</h3>
+          <ul class="clean-list">
+            <li>회중 집회 시작 <strong>빠르면 30분 전</strong>부터 출입구 개방 — 문 여는 형제는 안내인 도착 전까지 수시 확인 (S-288 1항).</li>
+            <li><strong>소규모 사용 시 잠금 유지:</strong> 야외 봉사 모임, 성서 연구, 장로 모임, 청소 시에는 문을 계속 잠가 둠 (S-288 2항).</li>
+            <li>숭배를 위해 모인 사람들을 보호하는 일을 최우선으로 하며, 안전 사고 위험 행동을 선제적으로 파악 (S-288 4항).</li>
+          </ul>
+          <p class="muted-xs" style="margin-top:12px;">※ 열쇠 지급·정기 점검 및 경찰서 연락은 S-288 3·5항 및 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
         </div>
       </section>
     `);
