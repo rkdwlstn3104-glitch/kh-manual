@@ -511,7 +511,7 @@
         ${
           appointedRoles.length
             ? `<div class="box" style="overflow-x:auto;">
-                <h3>지정 담당자 현황 (운영위원회 시트 연동)</h3>
+                <h3>지정 담당자 현황</h3>
                 <table class="data-table">
                   <thead><tr><th>직책</th><th>회중</th><th>성명 / 연락처</th></tr></thead>
                   <tbody>
