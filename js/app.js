@@ -187,6 +187,22 @@
             <p style="margin-top:12px;font-size:13px;">※ <strong>20항 지침:</strong> 공동 사용 회중 장로의 회는 아래 합의서(S-46) 항목을 기록·서명 보관하고 최신 결정에 맞게 갱신해야 합니다.</p>
           </div>
         </div>
+        <div class="box box-primary" style="overflow-x:auto;">
+          <h3>${D.committee.meetingRotation.year} 회중별 집회 시간 및 윤번 일정</h3>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
+            <strong>윤번 기준:</strong> ${D.committee.meetingRotation.rule} &nbsp;|&nbsp;
+            <strong>차기 윤번 예정:</strong> <span style="color:var(--primary);font-weight:700;">${D.committee.meetingRotation.nextDate}</span>
+          </p>
+          <table class="data-table">
+            <thead><tr><th>회중명</th><th>주중 집회</th><th>주말 집회</th></tr></thead>
+            <tbody>
+              ${D.committee.agreementSummary
+                .map((a) => `<tr><td><strong>${a.cong}</strong></td><td>${a.weekday}</td><td>${a.weekend}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+          <p style="font-size:12px;color:var(--text-light);margin-top:8px;">※ ${D.committee.meetingRotation.note}</p>
+        </div>
         <div class="box" data-checklist-group>
           <h3>20항 · 왕국회관 합의서(S-46) 필수 관리 항목 <span class="check-badge">0 / 0</span></h3>
           ${renderChecklist(D.committee.agreementChecklist, "s46_item20")}

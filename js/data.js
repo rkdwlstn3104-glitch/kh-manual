@@ -42,10 +42,16 @@ window.MANUAL_DATA = {
       "장로의 회 최신 결정 사항 반영하여 합의서 주기적 갱신 (매년 7월 승인 연계)"
     ],
     agreementSummary: [
-      { cong: "부천중동서부 (연락 담당)", weekday: "평일 시간 기입", weekend: "주말 시간 기입", contribution: "월 헌금액 기입" },
-      { cong: "부천중동남부", weekday: "평일 시간 기입", weekend: "주말 시간 기입", contribution: "월 헌금액 기입" },
-      { cong: "부천중국어", weekday: "평일 시간 기입", weekend: "주말 시간 기입", contribution: "월 헌금액 기입" }
-    ]
+      { cong: "부천중동서부 (연락 담당)", weekday: "목요일 (시간 기입)", weekend: "일요일 오후 1:00", contribution: "월 헌금액 기입" },
+      { cong: "부천중동남부", weekday: "평일 요일·시간 기입", weekend: "주말 요일·시간 기입", contribution: "월 헌금액 기입" },
+      { cong: "부천중국어", weekday: "평일 요일·시간 기입", weekend: "주말 요일·시간 기입", contribution: "월 헌금액 기입" }
+    ],
+    meetingRotation: {
+      year: "2026년",
+      rule: "윤번 주기 기입 (예: 매년 1월 / 6개월 주기 등 합의 사항)",
+      nextDate: "차기 윤번 예정일 기입 (예: 2027-01-01)",
+      note: "실제 확정된 남부·중국어 회중 시간과 차기 윤번일은 js/data.js의 meetingRotation에서 수정하세요."
+    }
   },
 
   finance: {
