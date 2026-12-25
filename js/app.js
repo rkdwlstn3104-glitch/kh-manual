@@ -16,7 +16,7 @@
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
     { id: "safety-review", group: "3. 안전·비상 대응", title: "보고·훈련·연례 점검 및 S-5", ref: "S-288 / S-5" },
     { id: "cybersecurity", group: "4. IT·사이버 보안", title: "사이버 보안 지침 통합", ref: "S-287 1~23항" },
-    { id: "guidelines", group: "부록", title: "근거 지침 및 미보유 목록", ref: "포함 / 추가 확보 필요" }
+    { id: "guidelines", group: "부록", title: "근거 지침 및 보관 서류 목록", ref: "지침 / 서류 보관" }
   ];
 
   let currentIdx = 0;
@@ -617,7 +617,18 @@
     // 14. Guidelines (Included vs Missing)
     htmlParts.push(`
       <section class="slide-card" data-slide="guidelines">
-        ${slideHead("부록", "근거 지침 현황 및 미보유 목록", "문서 관리")}
+        ${slideHead("부록", "근거 지침 및 보관 서류 목록", "문서 / 기록 관리")}
+        <div class="box box-accent" style="overflow-x:auto;">
+          <h3>🗂️ 회중 · 운영위 필수 보관 서류 목록 (${D.guidelines.archiveDocs.length}종)</h3>
+          <table class="data-table">
+            <thead><tr><th>보관 서류 / 기록</th><th>보관 주체 · 위치</th><th>갱신 / 점검 주기</th><th>근거</th></tr></thead>
+            <tbody>
+              ${D.guidelines.archiveDocs
+                .map((a) => `<tr><td><strong>${a.doc}</strong></td><td>${a.holder}</td><td>${a.cycle}</td><td>${a.ref}</td></tr>`)
+                .join("")}
+            </tbody>
+          </table>
+        </div>
         <div class="box box-primary" style="overflow-x:auto;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종)</h3>
           <table class="data-table">
