@@ -10,6 +10,7 @@
     { id: "waxing", group: "2. 청소·유지보수", title: "바닥 왁스 작업 가이드", ref: "6단계 표준 절차" },
     { id: "waste", group: "2. 청소·유지보수", title: "쓰레기 분리배출 요령", ref: "부천시 배출 기준" },
     { id: "supplies", group: "2. 청소·유지보수", title: "비품 구매 및 연락처", ref: "발주처 / 협력업체" },
+    { id: "assets", group: "2. 청소·유지보수", title: "주요 자산 및 A/S 업체", ref: "설비 / 유지보수" },
     { id: "safety-general", group: "3. 안전·비상 대응", title: "일반 안전 및 열쇠 관리", ref: "S-288 1~6항" },
     { id: "usher-timeline", group: "3. 안전·비상 대응", title: "안내인 시간대별 임무", ref: "S-288 7~9항" },
     { id: "emergency", group: "3. 안전·비상 대응", title: "방해 요인 및 비상 대응", ref: "S-288 10~18항" },
@@ -22,6 +23,7 @@
   let selectedMonth = new Date().getMonth() + 1;
   let selectedEmergency = "disturbance";
   let selectedSupplyCat = "전체";
+  let selectedAssetCat = "전체";
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
   const els = {
@@ -130,7 +132,7 @@
           <div class="box box-danger">
             <h3>🚨 긴급 신고 및 비상 대응</h3>
             <p style="margin-bottom:8px;"><strong>범죄·침입:</strong> 112 &nbsp;|&nbsp; <strong>화재·응급환자:</strong> 119</p>
-            <button class="nav-pill sos-btn" data-jump="10" type="button">비상 대응 절차 바로 열기 →</button>
+            <button class="nav-pill sos-btn" data-jump="11" type="button">비상 대응 절차 바로 열기 →</button>
           </div>
         </div>
 
@@ -143,11 +145,11 @@
             <strong>2. 청소 지침 (한/중) & 유지보수</strong>
             <span>집회 전·후 체크리스트, 바닥 왁스, 분리배출, 비품·연락처</span>
           </button>
-          <button class="quick-btn" data-jump="8">
+          <button class="quick-btn" data-jump="9">
             <strong>3. 안전 관리 & 비상 대응 (S-288)</strong>
             <span>열쇠 관리, 안내인 타임라인, 화재·응급·보안 상황 대처</span>
           </button>
-          <button class="quick-btn" data-jump="12">
+          <button class="quick-btn" data-jump="13">
             <strong>4. 사이버 보안 지침 (S-287)</strong>
             <span>회중별 계정 분리, 패스프레이즈, 와이파이·장비 보안</span>
           </button>
@@ -287,6 +289,14 @@
       <section class="slide-card" data-slide="supplies">
         ${slideHead("2. 청소·유지보수", "비품 구매 목록 및 연락처", "발주처 / 협력업체")}
         <div id="suppliesContainer"></div>
+      </section>
+    `);
+
+    // 8. Assets & A/S
+    htmlParts.push(`
+      <section class="slide-card" data-slide="assets">
+        ${slideHead("2. 청소·유지보수", "주요 자산 및 A/S 업체 관리", "설비 / 유지보수")}
+        <div id="assetsContainer"></div>
       </section>
     `);
 
@@ -562,6 +572,67 @@
     });
   }
 
+  function renderAssets() {
+    const container = document.getElementById("assetsContainer");
+    if (!container) return;
+    const cats = ["전체", ...new Set(D.assets.map((a) => a.category))];
+    const filtered = selectedAssetCat === "전체" ? D.assets : D.assets.filter((a) => a.category === selectedAssetCat);
+
+    container.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div class="pill-group">
+          ${cats
+            .map(
+              (cat) => `<button class="pill-btn ${cat === selectedAssetCat ? "active" : ""}" data-asset-cat="${cat}">${cat}</button>`
+            )
+            .join("")}
+        </div>
+        <span style="font-size:12px;color:var(--text-muted);">모델명·상세 A/S 번호는 js/data.js의 assets에서 수정 가능</span>
+      </div>
+      <div class="box" style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>자산명 (위치)</th>
+              <th>모델 / 규격</th>
+              <th>점검·교체 주기</th>
+              <th>A/S 및 관리 연락처</th>
+              <th>비고</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered
+              .map(
+                (a) => `<tr>
+                  <td><span class="tag">${a.category}</span></td>
+                  <td><strong>${a.name}</strong><div style="font-size:11.5px;color:var(--text-light);">${a.location}</div></td>
+                  <td>${a.model}</td>
+                  <td>${a.cycle}</td>
+                  <td>
+                    <div>${a.vendor}</div>
+                    ${
+                      a.phone !== "-"
+                        ? `<div><a href="tel:${a.phone}">${a.phone}</a><button class="copy-btn" data-copy="${a.phone}">복사</button></div>`
+                        : ""
+                    }
+                  </td>
+                  <td>${a.note}</td>
+                </tr>`
+              )
+              .join("")}
+          </tbody>
+        </table>
+      </div>
+    `;
+    container.querySelectorAll("[data-asset-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedAssetCat = btn.dataset.assetCat;
+        renderAssets();
+      });
+    });
+  }
+
   function renderEmergency() {
     const container = document.getElementById("emergencyContainer");
     if (!container) return;
@@ -693,7 +764,7 @@
     els.prevBtn.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn.addEventListener("click", () => goTo(currentIdx + 1));
     els.sosBtn.addEventListener("click", () => {
-      goTo(10); // emergency slide
+      goTo(11); // emergency slide
       els.sidebar.classList.remove("open");
     });
     els.fontBtn.addEventListener("click", () => {
@@ -711,6 +782,7 @@
       renderCalendar();
       renderCleaning();
       renderSupplies();
+      renderAssets();
       renderEmergency();
       goTo(currentIdx);
       showToast("체크리스트를 초기화했습니다.");
@@ -772,6 +844,7 @@
     renderCalendar();
     renderCleaning();
     renderSupplies();
+    renderAssets();
     renderEmergency();
     bindGlobalEvents();
 

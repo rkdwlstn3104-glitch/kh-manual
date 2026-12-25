@@ -186,6 +186,99 @@ window.MANUAL_DATA = {
     { role: "폐기물 수거업체", org: "경남기업", name: "경남기업", phone: "032-674-8001" }
   ],
 
+  assets: [
+    {
+      category: "냉난방·공조",
+      name: "시스템/스탠드 에어컨",
+      location: "본당 / 회의실",
+      model: "필터 규격: CFX-D100D (본체 모델명 기입)",
+      cycle: "필터 주기적 세척·교체",
+      vendor: "제조사 A/S (연락처 기입)",
+      phone: "-",
+      note: "부직포 필터세이퍼 1매 사용"
+    },
+    {
+      category: "냉난방·공조",
+      name: "전열교환기 (환기 설비)",
+      location: "본당 천장/기계실",
+      model: "코어 필터 규격 기입",
+      cycle: "정기 필터 점검·교체",
+      vendor: "신우공조 / 고려정공(왕○○)",
+      phone: "010-****-7173",
+      note: "고려정공(용인): 010-****-6098"
+    },
+    {
+      category: "청소·위생",
+      name: "정수기",
+      location: "탕비실/로비",
+      model: "모델명 기입",
+      cycle: "3개월마다 점검 (1·4·7·10월)",
+      vendor: "부천남부 권○○ 형제",
+      phone: "010-****-5479",
+      note: "배수물·일회용컵 집회 전 확인"
+    },
+    {
+      category: "청소·위생",
+      name: "회관 의자 (물세척 관리)",
+      location: "본당",
+      model: "-",
+      cycle: "2년에 1회 전문 세척",
+      vendor: "최○○ 형제",
+      phone: "010-****-6585",
+      note: "2024년 기준 비용 60만 원"
+    },
+    {
+      category: "청소·위생",
+      name: "바닥 회전 기계 / 유선 청소기 / 짤순이",
+      location: "외부 창고",
+      model: "마포대 350g / 철발 탈수기",
+      cycle: "월 1회 이상 사용 및 점검",
+      vendor: "운영위 / 청소 조정자",
+      phone: "-",
+      note: "고장·소모품 부족 시 청소 조정자 보고"
+    },
+    {
+      category: "IT·음향·영상",
+      name: "프린터기",
+      location: "회의실/사무 구역",
+      model: "모델명 기입",
+      cycle: "토너·용지 수시 점검",
+      vendor: "부천중동남부 박○○ 형제",
+      phone: "010-****-5107",
+      note: "원격 접속 제한 (S-287)"
+    },
+    {
+      category: "IT·음향·영상",
+      name: "인터넷 회선 (2대)",
+      location: "음향실/통신함",
+      model: "통신사·회선번호 기입",
+      cycle: "매월 21일 자동납부",
+      vendor: "통신사 고객센터",
+      phone: "-",
+      note: "월 33,000원 / 38,500원"
+    },
+    {
+      category: "IT·음향·영상",
+      name: "회관 컴퓨터 · TV · 프로젝터 · 음향장비",
+      location: "음향부 / 연단",
+      model: "장비별 모델명 기입",
+      cycle: "자동 업데이트 / 집회 전 점검",
+      vendor: "IT·음향 담당 형제",
+      phone: "-",
+      note: "사이버 보안 지침(S-287) 준수"
+    },
+    {
+      category: "보안·안전",
+      name: "CCTV · DVR · 출입구 번호키",
+      location: "출입구 / 주차장 / 로비",
+      model: "모델명·설치업체 기입",
+      cycle: "6개월마다 열쇠·비밀번호 점검",
+      vendor: "보안업체 / 회중 서기",
+      phone: "-",
+      note: "분실·도난 시 즉시 교체 검토 (S-288)"
+    }
+  ],
+
   usherTimeline: [
     {
       time: "집회 30분 전",
