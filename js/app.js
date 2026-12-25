@@ -768,7 +768,7 @@
           <p class="muted-xs" style="margin-top:8px;">※ 각 서류의 상세 점검 주기는 <button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트</button>를 참조하세요.</p>
         </div>`
           : `
-        <div class="box box-primary" style="overflow-x:auto;margin-bottom:14px;">
+        <div class="box box-accent" style="overflow-x:auto;margin-bottom:14px;">
           <h3>✅ 현재 매뉴얼에 포함된 지침·양식 (${D.guidelines.included.length}종) — 클릭하여 열람</h3>
           <table class="data-table">
             <thead><tr><th>문서명 / 번호</th><th>개정 / 기준</th><th>포함된 주요 내용</th></tr></thead>
@@ -776,8 +776,8 @@
               ${D.guidelines.included
                 .map(
                   (g) => `<tr>
-                    <td><button type="button" class="g-link" data-guideline="${g.code}"><strong>${g.code}</strong> 📄</button></td>
-                    <td>${g.ver}</td>
+                    <td style="white-space:nowrap;"><button type="button" class="g-link" data-guideline="${g.code}"><strong>${g.code}</strong> 📄</button></td>
+                    <td style="white-space:nowrap;">${g.ver}</td>
                     <td>${g.desc}</td>
                   </tr>`
                 )
@@ -791,7 +791,7 @@
             <thead><tr><th>문서 번호</th><th>지침 / 양식명</th><th>인용 위치</th><th>확보 및 활용 목적</th></tr></thead>
             <tbody>
               ${D.guidelines.missing
-                .map((m) => `<tr><td><strong>${m.code}</strong></td><td>${m.name}</td><td>${m.ref}</td><td>${m.note}</td></tr>`)
+                .map((m) => `<tr><td style="white-space:nowrap;"><strong>${m.code}</strong></td><td>${m.name}</td><td style="white-space:nowrap;">${m.ref}</td><td>${m.note}</td></tr>`)
                 .join("")}
             </tbody>
           </table>
