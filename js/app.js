@@ -613,6 +613,22 @@
     return `https://www.coupang.com/np/search?q=${encodeURIComponent(item.product)}`;
   }
 
+  function getMonthlyActionMessage(month) {
+    if ([1, 4, 10].includes(month)) {
+      return "<strong>월간 유지보수 및 대청소</strong>와 함께 <strong>정수기 점검 및 공조·에어컨 필터 상태 확인</strong>(정수기 담당 형제·당번 회중)을 진행해 주세요.";
+    }
+    if ([3, 6, 9, 12].includes(month)) {
+      return "<strong>월간 유지보수 및 대청소</strong>와 함께 <strong>분기 운영위 회계 검사(S-42) 및 지출 결의서·영수증 철 확인</strong>(3개 회중 운영위원회)을 진행해 주세요.";
+    }
+    if (month === 5) {
+      return "<strong>월간 유지보수 및 대청소</strong>와 함께 <strong>연간 안전 훈련(S-289) 실시 및 기록 보관</strong>(각 회중 장로의 회 조정자·운영위원)을 진행해 주세요.";
+    }
+    if (month === 7) {
+      return "<strong>월간 유지보수 및 대청소</strong>와 함께 <strong>정수기·공조 필터 점검</strong> 및 <strong>연간 운영위 목표 잔고·월 헌금액 승인과 합의서(S-46) 갱신</strong>(3개 회중 장로의 회 전체)을 진행해 주세요.";
+    }
+    return "<strong>월간 유지보수 및 대청소</strong>를 진행해 주세요.";
+  }
+
   function buildSlidesHTML() {
     const htmlParts = [];
     const thisMonth = new Date().getMonth() + 1;
@@ -633,11 +649,10 @@
 
         <div class="grid-2">
           <div class="box box-primary">
-            <h2 class="cover-subhead">📅 이번 달(${monthInfo.month}월) 운영 당번</h2>
-            <p style="font-size:16px;font-weight:800;color:var(--primary);margin:6px 0;">담당 회중: ${monthInfo.cong}</p>
-            <ul class="clean-list">
-              ${monthInfo.tasks.map((t) => `<li>${t}</li>`).join("")}
-            </ul>
+            <h2 class="cover-subhead">📅 이번 달(${monthInfo.month}월) 해야 할 일</h2>
+            <p style="font-size:15.5px;font-weight:800;color:var(--primary);margin:6px 0;">담당 회중: ${monthInfo.cong}</p>
+            <p style="margin:0 0 8px;line-height:1.5;">${getMonthlyActionMessage(monthInfo.month)}</p>
+            <div><button type="button" class="g-link" data-jump="2">3번 정기 점검 체크리스트 확인 · 기록 →</button></div>
             ${syncNote("월별윤번")}
           </div>
           <div class="box box-danger">
@@ -1140,39 +1155,61 @@
           </div>
           ${renderChecklist(D.periodicChecklist, "periodic_audit")}
         </div>
-        <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
+        <div class="box box-accent" style="margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력</h3>
-            <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit?gid=1351786973#gid=1351786973" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/htmlview/sheet?headers=true&gid=1351786973" target="_blank" rel="noopener">📋 시트 보기 ↗</a>
+              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit?gid=1351786973#gid=1351786973" target="_blank" rel="noopener">✏️ 시트에 기록 ↗</a>
+            </div>
           </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>점검일자</th>
-                <th>주기</th>
-                <th>점검회중</th>
-                <th>점검 항목</th>
-                <th>점검자</th>
-                <th>결과</th>
-                <th>조치내용 · 비고</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${(D.inspectionLogs || [])
-                .map(
-                  (log) => `<tr>
-                    <td style="white-space:nowrap;">${log.date}</td>
-                    <td><span class="tag">${log.cycle}</span></td>
-                    <td style="white-space:nowrap;">${log.cong || "-"}</td>
-                    <td><strong>${log.item}</strong></td>
-                    <td style="white-space:nowrap;">${log.inspector}</td>
-                    <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
-                    <td>${log.note || ""}</td>
-                  </tr>`
-                )
-                .join("")}
-            </tbody>
-          </table>
+          <div class="audit-table-wrap" style="overflow-x:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>점검일자</th>
+                  <th>주기</th>
+                  <th>점검회중</th>
+                  <th>점검 항목</th>
+                  <th>점검자</th>
+                  <th>결과</th>
+                  <th>조치내용 · 비고</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${(D.inspectionLogs || [])
+                  .map(
+                    (log) => `<tr>
+                      <td style="white-space:nowrap;">${log.date}</td>
+                      <td><span class="tag">${log.cycle}</span></td>
+                      <td style="white-space:nowrap;">${log.cong || "-"}</td>
+                      <td><strong>${log.item}</strong></td>
+                      <td style="white-space:nowrap;">${log.inspector}</td>
+                      <td><span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span></td>
+                      <td>${log.note || ""}</td>
+                    </tr>`
+                  )
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="audit-cards">
+            ${(D.inspectionLogs || [])
+              .map(
+                (log) => `<div class="audit-card">
+                  <div class="audit-card-head">
+                    <div><strong style="font-size:12.5px;">${log.date}</strong> <span class="tag">${log.cycle}</span></div>
+                    <span class="tag ${log.result === "양호" ? "tag-accent" : "tag-warn"}">${log.result}</span>
+                  </div>
+                  <div class="audit-card-title">${log.item}</div>
+                  <div class="audit-card-meta">
+                    <div><strong>점검자:</strong> ${log.inspector} (${log.cong || "-"})</div>
+                    ${log.note ? `<div><strong>비고:</strong> ${log.note}</div>` : ""}
+                  </div>
+                </div>`
+              )
+              .join("")}
+          </div>
           ${syncNote("점검이력")}
         </div>`
       }

@@ -1472,10 +1472,12 @@ body.font-large .guideline-sec p {
 }
 
 @media (max-width: 780px) {
-  #assetsContainer .sheet-table-wrap {
+  #assetsContainer .sheet-table-wrap,
+  .audit-table-wrap {
     display: none;
   }
-  #assetsContainer .asset-cards {
+  #assetsContainer .asset-cards,
+  .audit-cards {
     display: grid;
     gap: 6px;
   }
@@ -1763,4 +1765,39 @@ body.font-large .guideline-sec p {
   font-size: 12.5px;
   color: var(--text-muted);
   margin: 0;
+}
+
+/* Mobile Card View for Inspection Logs (Slide 3) */
+.audit-cards {
+  display: none;
+}
+
+.audit-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+}
+
+.audit-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+
+.audit-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.audit-card-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: grid;
+  gap: 2px;
 }
