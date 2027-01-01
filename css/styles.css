@@ -1085,6 +1085,40 @@ body.font-large .slide-title {
   background: #f8fafc;
 }
 
+.pdf-canvas-wrap {
+  width: 100%;
+  flex: 1;
+  min-height: 420px;
+  max-height: calc(88vh - 125px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #cbd5e1;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.pdf-canvas-page {
+  width: 100%;
+  height: auto;
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  display: block;
+}
+
+.pdf-loading-msg {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
 /* Mobile Sidebar Backdrop */
 .sidebar-backdrop {
   display: none;

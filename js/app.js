@@ -359,6 +359,80 @@
     }
   }
 
+  let pdfRenderSeq = 0;
+
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (loadPdfJs._promise) return loadPdfJs._promise;
+    loadPdfJs._promise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+      s.onload = () => {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+          resolve(window.pdfjsLib);
+        } else {
+          reject(new Error("pdfjsLib not available"));
+        }
+      };
+      s.onerror = () => reject(new Error("Failed to load PDF.js"));
+      document.head.appendChild(s);
+    });
+    return loadPdfJs._promise;
+  }
+
+  async function renderPdfMobile(pdfUrl, containerEl, docTitle) {
+    const seq = ++pdfRenderSeq;
+    try {
+      const pdfjsLib = await loadPdfJs();
+      if (seq !== pdfRenderSeq || !containerEl.isConnected) return;
+      const loadingTask = pdfjsLib.getDocument({
+        url: pdfUrl,
+        cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+        cMapPacked: true
+      });
+      const pdf = await loadingTask.promise;
+      if (seq !== pdfRenderSeq || !containerEl.isConnected) return;
+
+      containerEl.innerHTML = "";
+      const statusEl = document.createElement("div");
+      statusEl.className = "pdf-loading-msg";
+      containerEl.appendChild(statusEl);
+
+      const targetCssWidth = Math.max(260, (containerEl.clientWidth || 340) - 18);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        if (seq !== pdfRenderSeq || !containerEl.isConnected) return;
+        statusEl.textContent = `📄 PDF 불러오는 중... (${pageNum} / ${pdf.numPages}쪽)`;
+        const page = await pdf.getPage(pageNum);
+        const baseViewport = page.getViewport({ scale: 1 });
+        const scale = (targetCssWidth / baseViewport.width) * dpr;
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement("canvas");
+        canvas.className = "pdf-canvas-page";
+        canvas.width = Math.floor(viewport.width);
+        canvas.height = Math.floor(viewport.height);
+        canvas.setAttribute("aria-label", `${docTitle} ${pageNum}페이지`);
+        containerEl.insertBefore(canvas, statusEl);
+
+        const ctx = canvas.getContext("2d");
+        await page.render({ canvasContext: ctx, viewport }).promise;
+      }
+      statusEl.remove();
+    } catch (err) {
+      if (seq !== pdfRenderSeq || !containerEl.isConnected) return;
+      containerEl.innerHTML = `
+        <div class="pdf-loading-msg">
+          <p style="margin-bottom:10px;">모바일 뷰어에서 PDF를 바로 표시하지 못했습니다.</p>
+          <a class="nav-pill btn-primary" href="${pdfUrl}" target="_blank" rel="noopener" style="text-decoration:none;">새 탭에서 PDF 열기 / 다운로드 ↗</a>
+        </div>
+      `;
+    }
+  }
+
   function openGuideline(code, mode = "pdf") {
     const docs = window.GUIDELINE_DOCS || {};
     const key = docs[code] ? code : (Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무");
@@ -374,17 +448,32 @@
           ${pdfUrl ? `<button type="button" class="pill-btn ${mode === "pdf" ? "active" : ""}" data-gmode="pdf" data-gcode="${key}">📄 PDF 원문 보기</button>` : ""}
           <button type="button" class="pill-btn ${mode === "summary" || !pdfUrl ? "active" : ""}" data-gmode="summary" data-gcode="${key}">📝 핵심 요약 보기</button>
         </div>
-        ${pdfUrl ? `<a class="nav-pill" href="${pdfUrl}" target="_blank" rel="noopener">새 탭에서 PDF 열기 ↗</a>` : ""}
+        ${pdfUrl ? `<a class="nav-pill" href="${pdfUrl}" target="_blank" rel="noopener">새 탭에서 열기 / 저장 ↗</a>` : ""}
       </div>
     `;
 
+    const useMobilePdfViewer = window.innerWidth <= 780 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
     if (mode === "pdf" && pdfUrl) {
       els.guidelineModalBody.style.flex = "1";
+      if (useMobilePdfViewer) {
+        els.guidelineModalBody.innerHTML = `
+          ${toolbar}
+          <div id="pdfCanvasWrap" class="pdf-canvas-wrap">
+            <div class="pdf-loading-msg">📄 PDF 문서를 불러오는 중...</div>
+          </div>
+        `;
+        els.guidelineModal.hidden = false;
+        const wrap = document.getElementById("pdfCanvasWrap");
+        if (wrap) renderPdfMobile(pdfUrl, wrap, doc.title);
+        return;
+      }
       els.guidelineModalBody.innerHTML = `
         ${toolbar}
         <iframe class="pdf-frame" src="${pdfUrl}#view=FitH" title="${doc.title}"></iframe>
       `;
     } else {
+      pdfRenderSeq++;
       els.guidelineModalBody.style.flex = "1";
       els.guidelineModalBody.innerHTML = `
         ${toolbar}
