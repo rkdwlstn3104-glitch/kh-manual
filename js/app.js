@@ -390,7 +390,10 @@
       const loadingTask = pdfjsLib.getDocument({
         url: pdfUrl,
         cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
-        cMapPacked: true
+        cMapPacked: true,
+        standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/",
+        disableFontFace: true,
+        useSystemFonts: false
       });
       const pdf = await loadingTask.promise;
       if (seq !== pdfRenderSeq || !containerEl.isConnected) return;
