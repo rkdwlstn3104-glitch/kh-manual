@@ -1581,3 +1581,66 @@ body.font-large .guideline-sec p {
 .fold-box[open] summary::after {
   content: "접기 ▴";
 }
+
+/* Compact Operating Committee Cards (Slide 2) */
+.committee-card {
+  padding: 11px 14px;
+}
+
+.cc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cc-cong {
+  font-size: 12px;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.cc-role {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.cc-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cc-name {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.cc-phone {
+  font-size: 12.5px;
+}
+
+@media (max-width: 780px) {
+  .committee-cards {
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .committee-card {
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .cc-top {
+    margin-bottom: 0;
+    gap: 6px;
+  }
+  .cc-name {
+    font-size: 15px;
+  }
+}

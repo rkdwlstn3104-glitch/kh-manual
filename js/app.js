@@ -585,23 +585,27 @@
     htmlParts.push(`
       <section class="slide-card" data-slide="committee">
         ${slideHeadById("committee")}
-        <div class="grid-3">
+        <div class="grid-3 committee-cards">
           ${(coreCommittee.length ? coreCommittee : D.committee.members.slice(0, 3))
             .map(
-              (m) => `<div class="box box-primary">
-                <div style="font-size:12px;color:var(--primary);font-weight:700;">${m.cong}</div>
-                <div style="font-size:18px;font-weight:800;margin:4px 0;">${m.name}</div>
-                <div style="font-size:13px;color:var(--text-muted);">${m.role}</div>
-                ${
-                  m.appointedAt && m.appointedAt !== "-"
-                    ? `<div style="margin-top:4px;font-size:12px;color:var(--text-muted);">임명일자: ${m.appointedAt}</div>`
-                    : ""
-                }
-                ${
-                  m.phone && m.phone !== "-"
-                    ? `<div style="margin-top:6px;font-size:13px;"><a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button></div>`
-                    : ""
-                }
+              (m) => `<div class="box box-primary committee-card">
+                <div class="cc-top">
+                  <span class="cc-cong">${m.cong}</span>
+                  <span class="cc-role">${m.role}</span>
+                </div>
+                <div class="cc-main">
+                  <strong class="cc-name">${m.name}</strong>
+                  ${
+                    m.appointedAt && m.appointedAt !== "-"
+                      ? `<span class="muted-xs">임명 ${m.appointedAt}</span>`
+                      : ""
+                  }
+                  ${
+                    m.phone && m.phone !== "-"
+                      ? `<span class="cc-phone"><a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button></span>`
+                      : ""
+                  }
+                </div>
               </div>`
             )
             .join("")}
