@@ -1435,6 +1435,149 @@ body.font-large .guideline-sec p {
   }
   #assetsContainer .asset-cards {
     display: grid;
-    gap: 10px;
+    gap: 8px;
   }
+  .topbar-right #prevBtn,
+  .topbar-right #slideCounter,
+  .topbar-right #nextBtn {
+    display: none;
+  }
+  .slide-viewport {
+    padding-bottom: 74px;
+  }
+  .month-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8px !important;
+  }
+  .month-cell {
+    padding: 10px !important;
+  }
+}
+
+/* Mobile Fixed Bottom Navigation */
+.mobile-bottom-nav {
+  display: none;
+}
+
+.mobile-nav-counter {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 30;
+    height: 54px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-top: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    gap: 8px;
+    box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.06);
+  }
+  .mobile-bottom-nav .nav-pill {
+    padding: 7px 14px;
+    font-size: 13.5px;
+  }
+}
+
+@media print {
+  .mobile-bottom-nav {
+    display: none !important;
+  }
+}
+
+/* Asset Search & Collapsible Details */
+.asset-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.asset-search-input {
+  flex: 1 1 200px;
+  min-width: 160px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  background: #ffffff;
+}
+
+.asset-more {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.asset-more summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.asset-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.asset-more[open] summary {
+  margin-bottom: 6px;
+}
+
+.fold-box {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #ffffff;
+}
+
+.fold-box summary {
+  cursor: pointer;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: var(--text-main);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fold-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold-box summary::after {
+  content: "펼치기 ▾";
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.fold-box[open] summary {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fold-box[open] summary::after {
+  content: "접기 ▴";
 }

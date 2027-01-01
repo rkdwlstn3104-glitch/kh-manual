@@ -30,9 +30,12 @@
   let selectedEmergency = "disturbance";
   let selectedSupplyCat = "전체";
   let selectedAssetCat = "전체";
+  let assetSearchQuery = "";
+  let assetPhoneOnly = false;
   let calendarTab = "calendar";
   let financeTab = "summary";
   let guidelineTab = "archive";
+  let helpTab = "guide";
   let isSheetSynced = false;
   let isFontLarge = localStorage.getItem("kh_font_large") === "1";
 
@@ -47,6 +50,10 @@
     progress: document.getElementById("progressFill"),
     prevBtn: document.getElementById("prevBtn"),
     nextBtn: document.getElementById("nextBtn"),
+    mPrevBtn: document.getElementById("mPrevBtn"),
+    mNextBtn: document.getElementById("mNextBtn"),
+    mCounterBtn: document.getElementById("mCounterBtn"),
+    mSlideCounter: document.getElementById("mSlideCounter"),
     backBtn: document.getElementById("backBtn"),
     sosBtn: document.getElementById("sosBtn"),
     fontBtn: document.getElementById("fontBtn"),
@@ -338,7 +345,8 @@
       renderAssets();
       renderEmergency();
       renderGuidelines();
-      goTo(currentIdx);
+      renderHelp();
+      goTo(currentIdx, { replaceHistory: true });
       const msg = `Google Sheets 동기화 완료 (${updatedCount}개 탭 반영)`;
       if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = msg;
       if (!silent) showToast(msg);
@@ -621,21 +629,24 @@
               </div>`
             : ""
         }
-        <div class="grid-2">
-          <div class="box">
-            <h3>핵심 직무 및 책임</h3>
-            <ul class="clean-list">
-              ${D.committee.responsibilities.map((r) => `<li>${r}</li>`).join("")}
-            </ul>
+        <details class="fold-box" ${window.innerWidth > 780 ? "open" : ""}>
+          <summary>📋 핵심 직무 및 장로의 회 소관 범위 (S-46)</summary>
+          <div class="grid-2">
+            <div class="box">
+              <h3>핵심 직무 및 책임</h3>
+              <ul class="clean-list">
+                ${D.committee.responsibilities.map((r) => `<li>${r}</li>`).join("")}
+              </ul>
+            </div>
+            <div class="box box-warn">
+              <h3>위원회 결정 범위 밖 (장로의 회 소관)</h3>
+              <ul class="clean-list">
+                ${D.committee.notCommitteeScope.map((r) => `<li>${r}</li>`).join("")}
+              </ul>
+              <p style="margin-top:12px;font-size:13px;">※ <strong>20항 지침:</strong> 공동 사용 회중 장로의 회는 아래 합의서(S-46) 항목을 기록·서명 보관하고 최신 결정에 맞게 갱신해야 합니다.</p>
+            </div>
           </div>
-          <div class="box box-warn">
-            <h3>위원회 결정 범위 밖 (장로의 회 소관)</h3>
-            <ul class="clean-list">
-              ${D.committee.notCommitteeScope.map((r) => `<li>${r}</li>`).join("")}
-            </ul>
-            <p style="margin-top:12px;font-size:13px;">※ <strong>20항 지침:</strong> 공동 사용 회중 장로의 회는 아래 합의서(S-46) 항목을 기록·서명 보관하고 최신 결정에 맞게 갱신해야 합니다.</p>
-          </div>
-        </div>
+        </details>
         <div class="box box-primary" style="overflow-x:auto;">
           <h3>${D.committee.meetingRotation.year} 회중별 집회 시간 및 윤번 일정</h3>
           <p style="font-size:13px;color:var(--text-muted);margin-bottom:10px;">
@@ -823,69 +834,7 @@
     htmlParts.push(`
       <section class="slide-card" data-slide="help">
         ${slideHeadById("help")}
-        <div class="box box-primary" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <div>
-            <strong>왕국회관 운영 매뉴얼 사용 안내</strong>
-            <div class="muted-sm">PC · 태블릿 · 스마트폰에서 매뉴얼과 Google Sheets를 활용하는 핵심 방법입니다.</div>
-          </div>
-          <a class="nav-pill btn-primary" href="usage-guide.html" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">📄 A4 세로형 인쇄용 보기 ↗</a>
-        </div>
-
-        <div class="grid-2">
-          <div class="box">
-            <h3>1. 화면 이동 및 기본 버튼</h3>
-            <ul class="clean-list">
-              <li><span class="tag">☰</span> <strong>목차 열기/닫기:</strong> 전체 15개 목차와 실시간 키워드 검색창을 열고 닫습니다.</li>
-              <li><span class="tag">↩ 돌아가기</span> 본문 링크·목차·비상 대응으로 이동한 뒤 누르면 원래 보던 페이지로 바로 복귀합니다. (브라우저 뒤로가기 지원)</li>
-              <li><span class="tag">📊 시트 관리</span> <strong>운영위원 전용</strong> Google Sheets(<code>운영매뉴얼_데이터</code>) 편집 화면으로 바로 이동합니다.</li>
-              <li><span class="tag">🚨 비상 대응</span> 방해·비상 상황 시 11번 페이지로 즉시 이동합니다.</li>
-              <li><span class="tag">가+</span> / <span class="tag">🖨️ 인쇄</span> 글자 크기 전환 및 전체 매뉴얼 인쇄/PDF 저장.</li>
-              <li><span class="tag">← 이전</span> / <span class="tag">다음 →</span> 키보드(<code>←</code>/<code>→</code>/<code>Space</code>) 및 모바일 좌우 스와이프 이동 지원.</li>
-            </ul>
-          </div>
-          <div class="box">
-            <h3>2. 현장 활용 편리 기능</h3>
-            <ul class="clean-list">
-              <li><strong>지침 PDF 바로 열기:</strong> 본문의 파란색 지침 코드(예: <code>S-288</code>, <code>S-42b</code>, <code>DC-82</code>)를 누르면 PDF 원문과 요약 팝업이 열립니다.</li>
-              <li><strong>9번 주요 자산 · 모바일 카드형:</strong> 스마트폰에서는 표 대신 카드로 자동 전환되며, <code>📞 전화 걸기</code> 버튼으로 바로 통화 연결됩니다.</li>
-              <li><strong>체크리스트 임시 저장:</strong> 3번(정기 점검)과 5번(청소 한/중) 체크박스는 현재 브라우저에 자동 저장됩니다.</li>
-              <li><strong>점검 이력 영구 기록:</strong> 3번 <code>점검 이력</code> 탭의 <code>시트에 점검 결과 기록 ↗</code> 또는 상단 <code>📊 시트 관리</code>에서 Google Sheets에 기록합니다.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="box" style="overflow-x:auto;">
-          <h3>3. 운영위원용 Google Sheets 관리 및 이력 기준</h3>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <div class="box box-soft">
-              <strong>권한 정책 (보안)</strong>
-              <ul class="clean-list" style="margin-top:6px;">
-                <li>일반 열람자(링크 보유자)는 <strong>보기 전용(뷰어)</strong>으로 제한됩니다.</li>
-                <li>Google Sheets 공유 설정에 <strong>편집자로 등록된 운영위원 구글 계정</strong>으로 로그인된 경우에만 수정할 수 있습니다.</li>
-                <li>시트 수정·저장 후 매뉴얼을 <strong>새로고침(F5)</strong>하면 즉시 반영됩니다.</li>
-              </ul>
-            </div>
-            <div class="box box-warn">
-              <strong>시트 입력 시 주의사항</strong>
-              <ul class="clean-list" style="margin-top:6px;">
-                <li><strong>1행(제목 행) 수정 금지:</strong> 열 이름을 바꾸면 실시간 연동이 깨질 수 있습니다.</li>
-                <li><strong>달력·드롭다운 활용:</strong> 날짜 셀(<code>임명일자</code>, <code>점검일자</code>)은 더블클릭해 달력에서 선택하고, 구분·회중·상태는 드롭다운을 사용하세요.</li>
-              </ul>
-            </div>
-          </div>
-          <table class="data-table">
-            <thead>
-              <tr><th>시트 탭</th><th>열 구성 및 이력 관리 방법</th><th>매뉴얼 반영</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>운영위원회</strong></td><td><code>직책 | 회중 | 성명 | 연락처 | 임명일자(달력) | 상태(현임/종료)</code> — 교체 시 기존 행을 <strong>종료</strong>로 바꾸고 새 행 추가</td><td><code>현임</code>만 2번에 표시</td></tr>
-              <tr><td><strong>집회시간_윤번</strong></td><td><code>연도 | 회중명 | 주중집회 | 주말집회 | 월헌금액</code> — 윤번 변경 시 기존 행을 지우지 않고 새 연도 행 추가</td><td>최신 연도만 2·4번에 표시</td></tr>
-              <tr><td><strong>월별윤번 · 윤번설정</strong></td><td>1~12월 당번 회중(드롭다운) 및 차기 윤번 예정일(달력) 관리</td><td>1·2·3번 반영</td></tr>
-              <tr><td><strong>재정기준 · 점검이력</strong></td><td>지출한도·정기고정비 / 점검일자(달력)·주기·점검회중·결과(드롭다운) 관리</td><td>3·4번 반영</td></tr>
-              <tr><td><strong>자산_AS · 비품목록</strong></td><td>설비·A/S 연락처(<code>gid=265389772</code> 바로 열기 지원) 및 비품 구매 링크 관리</td><td>8·9번 반영</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <div id="helpContainer"></div>
       </section>
     `);
 
@@ -1237,18 +1186,110 @@
     return text.replace(/(0\d{1,2}-\d{3,4}-\d{4})/g, '<a href="tel:$1">$1</a>');
   }
 
+  function renderHelp() {
+    const container = document.getElementById("helpContainer");
+    if (!container) return;
+    container.innerHTML = `
+      <div class="box box-primary" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <strong>왕국회관 운영 매뉴얼 사용 안내</strong>
+          <div class="muted-sm">PC · 태블릿 · 스마트폰에서 매뉴얼과 Google Sheets를 활용하는 핵심 방법입니다.</div>
+        </div>
+        <a class="nav-pill btn-primary" href="usage-guide.html" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">📄 A4 세로형 인쇄용 보기 ↗</a>
+      </div>
+
+      <div class="pill-group" style="margin-bottom:12px;">
+        <button class="pill-btn ${helpTab === "guide" ? "active" : ""}" data-help-tab="guide">📱 기본 사용법 · 현장 팁</button>
+        <button class="pill-btn ${helpTab === "sheets" ? "active" : ""}" data-help-tab="sheets">📊 운영위원 시트 관리</button>
+      </div>
+
+      ${
+        helpTab === "guide"
+          ? `<div class="grid-2">
+              <div class="box">
+                <h3>1. 화면 이동 및 기본 버튼</h3>
+                <ul class="clean-list">
+                  <li><span class="tag">☰</span> <strong>목차 열기/닫기:</strong> 전체 15개 목차와 키워드 검색창을 열고 닫습니다.</li>
+                  <li><span class="tag">↩ 돌아가기</span> 링크·목차·비상 대응으로 이동한 뒤 원래 보던 페이지로 복귀합니다.</li>
+                  <li><span class="tag">📊 시트 관리</span> <strong>운영위원 전용</strong> Google Sheets 편집 화면으로 이동합니다.</li>
+                  <li><span class="tag">🚨 비상 대응</span> 방해·비상 상황 시 11번 페이지로 즉시 이동합니다.</li>
+                  <li><span class="tag">가+</span> / <span class="tag">🖨️ 인쇄</span> 글자 크기 전환 / 전체 매뉴얼 인쇄·PDF 저장.</li>
+                  <li><span class="tag">← 이전</span> / <span class="tag">다음 →</span> 모바일은 하단 고정 바, PC는 상단 바에서 이동 (스와이프 지원).</li>
+                </ul>
+              </div>
+              <div class="box">
+                <h3>2. 현장 활용 편리 기능</h3>
+                <ul class="clean-list">
+                  <li><strong>지침 PDF 바로 열기:</strong> 본문의 파란색 지침 코드(<code>S-288</code> 등)를 누르면 원문 PDF 팝업이 열립니다.</li>
+                  <li><strong>9번 주요 자산 · 모바일 카드형:</strong> 스마트폰에서는 카드로 자동 전환되며, <code>📞 전화 걸기</code> 터치 시 바로 통화 연결됩니다.</li>
+                  <li><strong>체크리스트 임시 저장:</strong> 3번(정기 점검)·5번(청소 한/중) 체크 상태는 브라우저에 자동 저장됩니다.</li>
+                  <li><strong>점검 이력 영구 기록:</strong> 3번 <code>점검 이력</code> 탭의 <code>시트에 점검 결과 기록 ↗</code> 또는 상단 <code>📊 시트 관리</code>에서 기록합니다.</li>
+                </ul>
+              </div>
+            </div>`
+          : `<div class="box" style="overflow-x:auto;">
+              <h3>3. 운영위원용 Google Sheets 관리 및 이력 기준</h3>
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div class="box box-soft">
+                  <strong>권한 정책 (보안)</strong>
+                  <ul class="clean-list" style="margin-top:6px;">
+                    <li>일반 열람자(링크 보유자)는 <strong>보기 전용(뷰어)</strong>으로 제한됩니다.</li>
+                    <li>공유 설정에 <strong>편집자로 등록된 운영위원 구글 계정</strong>으로 로그인된 경우에만 수정 가능합니다.</li>
+                    <li>시트 수정·저장 후 매뉴얼을 <strong>새로고침(F5)</strong>하면 즉시 반영됩니다.</li>
+                  </ul>
+                </div>
+                <div class="box box-warn">
+                  <strong>시트 입력 시 주의사항</strong>
+                  <ul class="clean-list" style="margin-top:6px;">
+                    <li><strong>1행(제목 행) 수정 금지:</strong> 열 이름을 바꾸면 실시간 연동이 깨질 수 있습니다.</li>
+                    <li><strong>달력·드롭다운 활용:</strong> 날짜 셀(<code>임명일자</code>, <code>점검일자</code>)은 더블클릭해 달력에서 선택하고, 구분·회중·상태는 드롭다운을 사용하세요.</li>
+                  </ul>
+                </div>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr><th>시트 탭</th><th>열 구성 및 이력 관리 방법</th><th>매뉴얼 반영</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>운영위원회</strong></td><td><code>직책 | 회중 | 성명 | 연락처 | 임명일자(달력) | 상태(현임/종료)</code> — 교체 시 기존 행을 <strong>종료</strong>로 바꾸고 새 행 추가</td><td><code>현임</code>만 2번에 표시</td></tr>
+                  <tr><td><strong>집회시간_윤번</strong></td><td><code>연도 | 회중명 | 주중집회 | 주말집회 | 월헌금액</code> — 윤번 변경 시 새 연도 행 추가</td><td>최신 연도만 2·4번에 표시</td></tr>
+                  <tr><td><strong>월별윤번 · 윤번설정</strong></td><td>1~12월 당번 회중(드롭다운) 및 차기 윤번 예정일(달력) 관리</td><td>1·2·3번 반영</td></tr>
+                  <tr><td><strong>재정기준 · 점검이력</strong></td><td>지출한도·정기고정비 / 점검일자(달력)·주기·점검회중·결과(드롭다운)</td><td>3·4번 반영</td></tr>
+                  <tr><td><strong>자산_AS · 비품목록</strong></td><td>설비·A/S 연락처(<code>gid=265389772</code> 바로 열기 지원) 및 비품 구매 링크</td><td>8·9번 반영</td></tr>
+                </tbody>
+              </table>
+            </div>`
+      }
+    `;
+    container.querySelectorAll("[data-help-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        helpTab = btn.dataset.helpTab;
+        renderHelp();
+      });
+    });
+  }
+
   function renderAssets() {
     const container = document.getElementById("assetsContainer");
     if (!container) return;
     const cats = ["전체", ...new Set(D.assets.map((a) => a.category))];
-    const filtered = selectedAssetCat === "전체" ? D.assets : D.assets.filter((a) => a.category === selectedAssetCat);
+    const q = assetSearchQuery.trim().toLowerCase();
+    const filtered = D.assets.filter((a) => {
+      if (selectedAssetCat !== "전체" && a.category !== selectedAssetCat) return false;
+      if (assetPhoneOnly && (!a.phone || a.phone === "-")) return false;
+      if (q) {
+        const hay = `${a.category} ${a.name} ${a.vendor} ${a.cycle} ${a.note || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
     const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
     const assetSheetUrl = activeSheetId
       ? `https://docs.google.com/spreadsheets/d/${activeSheetId}/edit?gid=265389772#gid=265389772`
       : "#";
 
     container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
         <div class="pill-group">
           ${cats
             .map(
@@ -1261,6 +1302,10 @@
             ? `<a class="nav-pill" href="${assetSheetUrl}" target="_blank" rel="noopener" style="text-decoration:none;white-space:nowrap;">📊 자산_AS 시트 보기 ↗</a>`
             : ""
         }
+      </div>
+      <div class="asset-tools">
+        <input type="search" id="assetSearchInput" class="asset-search-input" placeholder="자산명·업체·점검주기 검색 (예: 정수기, 복사기, 010)" value="${assetSearchQuery.replace(/"/g, "&quot;")}" />
+        <button type="button" id="assetPhoneOnlyBtn" class="pill-btn ${assetPhoneOnly ? "active" : ""}">📞 연락처 있는 자산만</button>
       </div>
       <div class="sheet-table-wrap">
         <table class="sheet-table">
@@ -1312,11 +1357,13 @@
         ${filtered
           .map((a, i) => {
             const details = [
+              a.vendor && a.vendor !== "-" ? `업체·담당자: ${a.vendor}` : "",
               a.qty && a.qty !== "-" ? `수량: ${a.qty}` : "",
               a.maker && a.maker !== "-" ? `제조사: ${a.maker}` : "",
               a.model && a.model !== "-" ? `규격: ${a.model}` : "",
               a.installedAt && a.installedAt !== "-" ? `설치: ${a.installedAt}` : "",
-              a.cost && a.cost !== "-" ? `금액: ${a.cost}` : ""
+              a.cost && a.cost !== "-" ? `금액: ${a.cost}` : "",
+              a.note ? `비고: ${linkifyPhones(a.note)}` : ""
             ].filter(Boolean);
             return `<div class="asset-card">
               <div class="asset-card-head">
@@ -1325,17 +1372,22 @@
               </div>
               <div class="asset-card-title">${a.name}</div>
               <div class="asset-card-rows">
-                <div class="asset-card-row"><strong>점검·교체 주기:</strong> ${a.cycle || "-"}</div>
-                <div class="asset-card-row"><strong>업체·담당자:</strong> ${a.vendor || "-"}</div>
-                ${details.length ? `<div class="asset-card-row">${details.join(" · ")}</div>` : ""}
-                ${a.note ? `<div class="asset-card-row"><strong>비고:</strong> ${linkifyPhones(a.note)}</div>` : ""}
+                <div class="asset-card-row"><strong>점검·교체:</strong> ${a.cycle || "-"}</div>
               </div>
               ${
                 a.phone && a.phone !== "-"
                   ? `<div class="asset-card-actions">
                       <a class="asset-call-btn" href="tel:${a.phone.replace(/[^0-9+]/g, "")}">📞 ${a.phone} 전화 걸기</a>
-                      <button class="copy-btn" data-copy="${a.phone}">번호 복사</button>
+                      <button class="copy-btn" data-copy="${a.phone}">복사</button>
                     </div>`
+                  : ""
+              }
+              ${
+                details.length
+                  ? `<details class="asset-more">
+                      <summary>세부 정보 보기</summary>
+                      <div class="asset-card-rows">${details.map((d) => `<div class="asset-card-row">${d}</div>`).join("")}</div>
+                    </details>`
                   : ""
               }
             </div>`;
@@ -1349,6 +1401,21 @@
         selectedAssetCat = btn.dataset.assetCat;
         renderAssets();
       });
+    });
+    const searchInput = document.getElementById("assetSearchInput");
+    searchInput?.addEventListener("input", (e) => {
+      assetSearchQuery = e.target.value;
+      const pos = e.target.selectionStart;
+      renderAssets();
+      const nextInput = document.getElementById("assetSearchInput");
+      if (nextInput) {
+        nextInput.focus();
+        if (typeof pos === "number") nextInput.setSelectionRange(pos, pos);
+      }
+    });
+    document.getElementById("assetPhoneOnlyBtn")?.addEventListener("click", () => {
+      assetPhoneOnly = !assetPhoneOnly;
+      renderAssets();
     });
   }
 
@@ -1443,6 +1510,9 @@
     els.progress.style.width = `${((currentIdx + 1) / SLIDES.length) * 100}%`;
     els.prevBtn.disabled = currentIdx === 0;
     els.nextBtn.disabled = currentIdx === SLIDES.length - 1;
+    if (els.mSlideCounter) els.mSlideCounter.textContent = `${currentIdx + 1} / ${SLIDES.length}`;
+    if (els.mPrevBtn) els.mPrevBtn.disabled = currentIdx === 0;
+    if (els.mNextBtn) els.mNextBtn.disabled = currentIdx === SLIDES.length - 1;
 
     els.tocList.querySelectorAll(".toc-item").forEach((btn) => {
       const isActive = Number(btn.dataset.idx) === currentIdx;
@@ -1542,6 +1612,9 @@
   function bindGlobalEvents() {
     els.prevBtn?.addEventListener("click", () => goTo(currentIdx - 1));
     els.nextBtn?.addEventListener("click", () => goTo(currentIdx + 1));
+    els.mPrevBtn?.addEventListener("click", () => goTo(currentIdx - 1));
+    els.mNextBtn?.addEventListener("click", () => goTo(currentIdx + 1));
+    els.mCounterBtn?.addEventListener("click", () => els.sidebar?.classList.add("open"));
     els.backBtn?.addEventListener("click", () => {
       if (!jumpHistory.length) return;
       const targetIdx = jumpHistory.pop();
@@ -1626,7 +1699,8 @@
         renderAssets();
         renderEmergency();
         renderGuidelines();
-        goTo(currentIdx);
+        renderHelp();
+        goTo(currentIdx, { replaceHistory: true });
         showToast("체크리스트를 초기화했습니다.");
       }
 
@@ -1721,6 +1795,7 @@
     renderAssets();
     renderEmergency();
     renderGuidelines();
+    renderHelp();
     bindGlobalEvents();
 
     const hashId = location.hash.replace("#", "");
