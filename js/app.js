@@ -870,17 +870,19 @@
       ${
         financeTab === "summary"
           ? `
-        <div class="box box-primary" style="margin-bottom:14px;">
+        <div class="box box-primary" style="margin-bottom:10px;">
           <h3>승인된 목표 잔고 (${D.finance.targetBalance.serviceYear})</h3>
           <p><strong>운영위 목표 잔고:</strong> ${D.finance.targetBalance.committee} &nbsp;|&nbsp; <strong>월 운영위 부담금 합계:</strong> ${D.finance.targetBalance.totalMonthly} <span class="muted-xs">(${D.finance.targetBalance.note})</span></p>
         </div>
-        <div class="grid-3" style="margin-bottom:14px;">
+        <div class="box finance-slim">
           ${D.finance.limits
             .map(
-              (l, idx) => `<div class="box ${idx === 2 ? "box-warn" : "box-primary"}">
-                <div class="muted-xs" style="font-weight:700;">${l.level}</div>
-                <div style="font-size:20px;font-weight:800;margin:6px 0;color:var(--text-main);">${l.amount}</div>
-                <p>${l.note}</p>
+              (l, idx) => `<div class="finance-row">
+                <div class="fr-head">
+                  <strong class="fr-amount ${idx === 2 ? "warn" : ""}">${l.amount}</strong>
+                  <span class="fr-level">${l.level}</span>
+                </div>
+                <p class="fr-note">${l.note}</p>
               </div>`
             )
             .join("")}
@@ -1014,13 +1016,19 @@
               const hasWater = [1, 4, 7, 10].includes(m.month);
               const hasSpecial = m.month === 5 || m.month === 7;
               return `<button class="month-cell ${isSel ? "active" : ""}" data-month="${m.month}">
-                <div class="m-num">${m.month}월</div>
-                <div class="m-cong">${m.cong}</div>
-                <div class="m-tags">
-                  ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
-                  ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
-                  ${hasSpecial ? `<span class="tag tag-violet">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
+                <div class="m-head">
+                  <span class="m-num">${m.month}월</span>
+                  <span class="m-cong">${m.cong}</span>
                 </div>
+                ${
+                  hasWater || hasAudit || hasSpecial
+                    ? `<div class="m-tags">
+                        ${hasWater ? `<span class="tag tag-accent">정수기</span>` : ""}
+                        ${hasAudit ? `<span class="tag tag-warn">회계검사</span>` : ""}
+                        ${hasSpecial ? `<span class="tag tag-violet">${m.month === 5 ? "안전교육" : "예산승인"}</span>` : ""}
+                      </div>`
+                    : ""
+                }
               </button>`;
             })
             .join("")}
@@ -1046,7 +1054,7 @@
         <div class="box box-accent" style="margin-top:14px;overflow-x:auto;">
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력</h3>
-            <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
+            <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit?gid=1351786973#gid=1351786973" target="_blank" rel="noopener">시트에 점검 결과 기록 ↗</a>
           </div>
           <table class="data-table">
             <thead>
@@ -1290,7 +1298,7 @@
     });
     const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
     const assetSheetUrl = activeSheetId
-      ? `https://docs.google.com/spreadsheets/d/${activeSheetId}/edit?gid=265389772#gid=265389772`
+      ? `https://docs.google.com/spreadsheets/d/${activeSheetId}/htmlview/sheet?headers=true&gid=265389772`
       : "#";
 
     container.innerHTML = `

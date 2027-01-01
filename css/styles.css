@@ -561,24 +561,32 @@ button {
   box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.15);
 }
 
+.month-cell .m-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .month-cell .m-num {
   font-size: 13px;
   font-weight: 800;
   color: var(--text-main);
+  white-space: nowrap;
 }
 
 .month-cell .m-cong {
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-  margin-top: 2px;
+  white-space: nowrap;
 }
 
 .month-cell .m-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
 .tag {
@@ -1435,7 +1443,10 @@ body.font-large .guideline-sec p {
   }
   #assetsContainer .asset-cards {
     display: grid;
-    gap: 8px;
+    gap: 6px;
+  }
+  .asset-card {
+    padding: 10px 12px;
   }
   .topbar-right #prevBtn,
   .topbar-right #slideCounter,
@@ -1443,14 +1454,52 @@ body.font-large .guideline-sec p {
     display: none;
   }
   .slide-viewport {
-    padding-bottom: 74px;
+    padding: 10px 8px 74px;
+  }
+  .slide-card {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+  .slide-head {
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+  .grid-2, .grid-3 {
+    gap: 10px;
+  }
+  .box {
+    padding: 11px 12px;
+  }
+  .box h3 {
+    margin-bottom: 6px;
+    font-size: 14.5px;
+  }
+  .clean-list {
+    gap: 3.5px;
+    font-size: 13.5px;
+  }
+  .checklist {
+    gap: 4px;
+  }
+  .check-item {
+    padding: 6px 9px;
+    font-size: 13.5px;
+    border-radius: 8px;
+    gap: 8px;
+  }
+  .data-table th, .data-table td {
+    padding: 6px 8px;
+    font-size: 12.5px;
+  }
+  .cover-hero {
+    padding: 18px 16px;
   }
   .month-grid {
     grid-template-columns: repeat(2, 1fr) !important;
-    gap: 8px !important;
+    gap: 6px !important;
   }
   .month-cell {
-    padding: 10px !important;
+    padding: 7px 9px !important;
   }
 }
 
@@ -1635,4 +1684,49 @@ body.font-large .guideline-sec p {
   align-items: center;
   gap: 6px;
   font-size: 13px;
+}
+
+/* Slim Finance Limits List (Slide 4) */
+.finance-slim {
+  padding: 6px 12px !important;
+  margin-bottom: 12px;
+}
+
+.finance-row {
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.finance-row:last-child {
+  border-bottom: none;
+}
+
+.fr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+
+.fr-amount {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.fr-amount.warn {
+  color: var(--warn);
+}
+
+.fr-level {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.fr-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin: 0;
 }
