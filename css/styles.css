@@ -1576,6 +1576,21 @@ body.font-large .guideline-sec p {
   .mobile-bottom-nav .nav-pill {
     padding: 7px 14px;
     font-size: 13.5px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .mobile-nav-counter {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .menu-toggle,
+  .topbar-right .nav-pill,
+  .back-pill {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  .g-link {
+    padding: 3px 2px;
   }
 }
 

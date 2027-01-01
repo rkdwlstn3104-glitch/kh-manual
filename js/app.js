@@ -36,8 +36,30 @@
   let financeTab = "summary";
   let guidelineTab = "archive";
   let helpTab = "guide";
+  function safeStorageGet(key, fallback = null) {
+    try {
+      const v = localStorage.getItem(key);
+      return v === null ? fallback : v;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {}
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {}
+  }
+
   let isSheetSynced = false;
-  let isFontLarge = localStorage.getItem("kh_font_large") === "1";
+  let lastSyncTime = "";
+  let isFontLarge = safeStorageGet("kh_font_large") === "1";
 
   const els = {
     appShell: document.getElementById("appShell"),
@@ -148,18 +170,39 @@
     const tabs = D.googleSheets?.tabs || {};
     if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = "시트 데이터를 불러오는 중...";
 
-    const results = await Promise.allSettled([
-      fetchSheetTab(sheetId, tabs.meetings || "집회시간_윤번"),
-      fetchSheetTab(sheetId, tabs.rotation || "윤번설정"),
-      fetchSheetTab(sheetId, tabs.assets || "자산_AS"),
-      fetchSheetTab(sheetId, tabs.supplies || "비품목록"),
-      fetchSheetTab(sheetId, tabs.committee || "운영위원회"),
-      fetchSheetTab(sheetId, tabs.inspections || "점검이력"),
-      fetchSheetTab(sheetId, tabs.rotationMonthly || "월별윤번"),
-      fetchSheetTab(sheetId, tabs.financeRules || "재정기준")
-    ]);
+    const tabDefs = [
+      { key: "meetings", label: tabs.meetings || "집회시간_윤번" },
+      { key: "rotation", label: tabs.rotation || "윤번설정" },
+      { key: "assets", label: tabs.assets || "자산_AS" },
+      { key: "supplies", label: tabs.supplies || "비품목록" },
+      { key: "committee", label: tabs.committee || "운영위원회" },
+      { key: "inspections", label: tabs.inspections || "점검이력" },
+      { key: "rotationMonthly", label: tabs.rotationMonthly || "월별윤번" },
+      { key: "financeRules", label: tabs.financeRules || "재정기준" }
+    ];
+
+    const results = await Promise.allSettled(tabDefs.map((t) => fetchSheetTab(sheetId, t.label)));
+
+    const makeColHelper = (headerRow) => {
+      const headers = (headerRow || []).map((h) => String(h || "").trim());
+      return {
+        col: (name, fallbackIdx = -1) => {
+          const idx = headers.indexOf(name);
+          return idx >= 0 ? idx : fallbackIdx;
+        },
+        get: (r, name, fallbackIdx, fallbackVal = "-") => {
+          const idx = headers.indexOf(name);
+          const useIdx = idx >= 0 ? idx : fallbackIdx;
+          return useIdx >= 0 && r[useIdx] !== undefined && r[useIdx] !== "" ? r[useIdx] : fallbackVal;
+        }
+      };
+    };
 
     let updatedCount = 0;
+    const failedTabs = [];
+    results.forEach((res, i) => {
+      if (res.status !== "fulfilled") failedTabs.push(tabDefs[i].label);
+    });
 
     if (results[0].status === "fulfilled" && results[0].value.length > 1) {
       const headers = results[0].value[0].map((h) => h.trim());
@@ -201,12 +244,13 @@
     }
 
     if (results[1].status === "fulfilled" && results[1].value.length > 1) {
+      const { get } = makeColHelper(results[1].value[0]);
       const r = results[1].value[1];
       D.committee.meetingRotation = {
-        year: r[0] || D.committee.meetingRotation.year,
-        rule: r[1] || D.committee.meetingRotation.rule,
-        nextDate: r[2] || D.committee.meetingRotation.nextDate,
-        note: r[3] || "Google Sheets에서 실시간 동기화됨"
+        year: get(r, "기준연도", 0, D.committee.meetingRotation.year),
+        rule: get(r, "윤번기준", 1, D.committee.meetingRotation.rule),
+        nextDate: get(r, "차기윤번일", 2, D.committee.meetingRotation.nextDate),
+        note: get(r, "비고", 3, "Google Sheets에서 실시간 동기화됨")
       };
       updatedCount++;
     }
@@ -236,13 +280,14 @@
     }
 
     if (results[3].status === "fulfilled" && results[3].value.length > 1) {
+      const { get } = makeColHelper(results[3].value[0]);
       D.supplies = results[3].value.slice(1).map((r) => ({
-        category: r[0] || "기타",
-        name: r[1] || "",
-        product: r[2] || "",
-        vendor: r[3] || "",
-        url: r[4] || ""
-      }));
+        category: get(r, "구분", 0, "기타"),
+        name: get(r, "품목명", 1, ""),
+        product: get(r, "규격제품명", 2, ""),
+        vendor: get(r, "발주처", 3, ""),
+        url: get(r, "구매링크", 4, "")
+      })).filter((s) => s.name || s.product);
       updatedCount++;
     }
 
@@ -282,54 +327,61 @@
     }
 
     if (results[5].status === "fulfilled" && results[5].value.length > 1) {
-      const headers = results[5].value[0].map((h) => h.trim());
-      const hasCong = headers.includes("점검회중");
+      const { col, get } = makeColHelper(results[5].value[0]);
+      const hasCongHeader = col("점검회중") >= 0;
       D.inspectionLogs = results[5].value.slice(1).map((r) => ({
-        date: r[0] || "-",
-        cycle: r[1] || "-",
-        cong: hasCong ? (r[2] || "-") : "-",
-        item: r[hasCong ? 3 : 2] || "",
-        inspector: r[hasCong ? 4 : 3] || "-",
-        result: r[hasCong ? 5 : 4] || "-",
-        note: r[hasCong ? 6 : 5] || ""
-      }));
+        date: get(r, "점검일자", 0, "-"),
+        cycle: get(r, "주기", 1, "-"),
+        cong: hasCongHeader ? get(r, "점검회중", 2, "-") : "-",
+        item: get(r, "점검항목", hasCongHeader ? 3 : 2, ""),
+        inspector: get(r, "점검자", hasCongHeader ? 4 : 3, "-"),
+        result: get(r, "결과", hasCongHeader ? 5 : 4, "-"),
+        note: get(r, "조치내용·비고", hasCongHeader ? 6 : 5, "")
+      })).filter((l) => l.item || l.date !== "-");
       updatedCount++;
     }
 
     if (results[6].status === "fulfilled" && results[6].value.length > 1) {
+      const { get } = makeColHelper(results[6].value[0]);
       D.monthlySchedule = results[6].value.slice(1).map((r) => ({
-        month: Number(String(r[0] || "").replace(/[^0-9]/g, "")) || 1,
-        cong: r[1] || "-",
-        tasks: String(r[2] || "").split(/\s*\|\s*|\n/).map((t) => t.trim()).filter(Boolean)
+        month: Number(String(get(r, "월", 0, "1")).replace(/[^0-9]/g, "")) || 1,
+        cong: get(r, "담당회중", 1, "-"),
+        tasks: String(get(r, "주요업무", 2, "")).split(/\s*\|\s*|\n/).map((t) => t.trim()).filter(Boolean)
       }));
       updatedCount++;
     }
 
     if (results[7].status === "fulfilled" && results[7].value.length > 1) {
-      const rows = results[7].value.slice(1);
-      const targets = rows.filter((r) => r[0] === "목표잔고");
-      const limits = rows.filter((r) => r[0] === "지출한도");
-      const fixed = rows.filter((r) => r[0] === "정기고정비");
+      const { get } = makeColHelper(results[7].value[0]);
+      const rows = results[7].value.slice(1).map((r) => ({
+        type: get(r, "구분", 0, ""),
+        item: get(r, "항목", 1, ""),
+        amount: get(r, "기준_금액", 2, ""),
+        note: get(r, "비고", 3, "")
+      }));
+      const targets = rows.filter((r) => r.type === "목표잔고");
+      const limits = rows.filter((r) => r.type === "지출한도");
+      const fixed = rows.filter((r) => r.type === "정기고정비");
       if (targets.length) {
         D.finance.targetBalance = {
-          serviceYear: targets[0][1] || D.finance.targetBalance.serviceYear,
-          committee: targets[0][2] || D.finance.targetBalance.committee,
+          serviceYear: targets[0].item || D.finance.targetBalance.serviceYear,
+          committee: targets[0].amount || D.finance.targetBalance.committee,
           totalMonthly: D.finance.targetBalance.totalMonthly,
-          note: targets[0][3] || D.finance.targetBalance.note
+          note: targets[0].note || D.finance.targetBalance.note
         };
       }
       if (limits.length) {
         D.finance.limits = limits.map((r) => ({
-          level: r[1] || "",
-          amount: r[2] || "",
-          note: r[3] || ""
+          level: r.item,
+          amount: r.amount,
+          note: r.note
         }));
       }
       if (fixed.length) {
         D.finance.fixedCosts = fixed.map((r) => ({
-          item: r[1] || "",
-          cost: r[2] || "",
-          cycle: r[3] || ""
+          item: r.item,
+          cost: r.amount,
+          cycle: r.note
         }));
       }
       updatedCount++;
@@ -337,6 +389,7 @@
 
     if (updatedCount > 0) {
       isSheetSynced = true;
+      lastSyncTime = new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
       buildSlidesHTML();
       renderCalendar();
       renderFinance();
@@ -347,9 +400,10 @@
       renderGuidelines();
       renderHelp();
       goTo(currentIdx, { replaceHistory: true });
-      const msg = `Google Sheets 동기화 완료 (${updatedCount}개 탭 반영)`;
+      const warnPart = failedTabs.length ? ` · 일부 실패(${failedTabs.join(", ")})` : "";
+      const msg = `Google Sheets 동기화 완료 (${updatedCount}/${tabDefs.length}개 탭 반영 · ${lastSyncTime}${warnPart})`;
       if (els.sheetSyncStatus) els.sheetSyncStatus.textContent = msg;
-      if (!silent) showToast(msg);
+      if (!silent) showToast(failedTabs.length ? `일부 탭 실패 (${failedTabs.length}건)` : "시트 동기화 완료");
       return true;
     } else {
       const errMsg = "불러온 탭이 없습니다. 시트 공유 설정(링크 뷰어)과 탭 이름을 확인해 주세요.";
@@ -565,7 +619,7 @@
   };
 
   function syncNote(tabLabel) {
-    const activeId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    const activeId = safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
     const linkedTabs = tabLabel
       .split("·")
       .map((part) => {
@@ -577,8 +631,9 @@
         return name;
       })
       .join(" · ");
+    const timePart = lastSyncTime ? ` · ${lastSyncTime}` : "";
     return isSheetSynced
-      ? `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets에서 실시간 동기화됨 (${linkedTabs})</p>`
+      ? `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets에서 실시간 동기화됨 (${linkedTabs}${timePart})</p>`
       : `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets 동기화 대상 (${linkedTabs})</p>`;
   }
 
@@ -596,7 +651,7 @@
 
   function getSavedChecks() {
     try {
-      return JSON.parse(localStorage.getItem("kh_manual_checks") || "{}");
+      return JSON.parse(safeStorageGet("kh_manual_checks", "{}") || "{}");
     } catch {
       return {};
     }
@@ -606,7 +661,7 @@
     const state = getSavedChecks();
     if (checked) state[key] = true;
     else delete state[key];
-    localStorage.setItem("kh_manual_checks", JSON.stringify(state));
+    safeStorageSet("kh_manual_checks", JSON.stringify(state));
   }
 
   function updateChecklistBadges() {
@@ -1185,8 +1240,8 @@
           <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
             <h3 style="margin-bottom:0;">📋 최근 점검 실행 및 결과 이력</h3>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
-              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/htmlview/sheet?headers=true&gid=1351786973" target="_blank" rel="noopener">📋 시트 보기 ↗</a>
-              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit?gid=1351786973#gid=1351786973" target="_blank" rel="noopener">✏️ 시트에 기록 ↗</a>
+              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/htmlview/sheet?headers=true&gid=1351786973" target="_blank" rel="noopener">📋 시트 보기 ↗</a>
+              <a class="nav-pill" href="https://docs.google.com/spreadsheets/d/${safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || ""}/edit?gid=1351786973#gid=1351786973" target="_blank" rel="noopener">✏️ 시트에 기록 ↗</a>
             </div>
           </div>
           <div class="audit-table-wrap" style="overflow-x:auto;">
@@ -1448,7 +1503,7 @@
       }
       return true;
     });
-    const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    const activeSheetId = safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
     const assetSheetUrl = activeSheetId
       ? `https://docs.google.com/spreadsheets/d/${activeSheetId}/htmlview/sheet?headers=true&gid=265389772`
       : "#";
@@ -1802,7 +1857,7 @@
     });
     els.fontBtn?.addEventListener("click", () => {
       isFontLarge = !isFontLarge;
-      localStorage.setItem("kh_font_large", isFontLarge ? "1" : "0");
+      safeStorageSet("kh_font_large", isFontLarge ? "1" : "0");
       applyFontMode();
     });
     els.menuToggle?.addEventListener("click", toggleSidebarMenu);
@@ -1834,7 +1889,7 @@
         els.sheetSyncStatus.textContent = "Google Sheets URL 또는 ID를 입력해 주세요.";
         return;
       }
-      localStorage.setItem("kh_sheet_id", id);
+      safeStorageSet("kh_sheet_id", id);
       const ok = await syncFromGoogleSheets(id, false);
       if (ok) {
         updateSheetManageLink();
@@ -1843,7 +1898,7 @@
     });
 
     els.clearSheetBtn.addEventListener("click", () => {
-      localStorage.removeItem("kh_sheet_id");
+      safeStorageRemove("kh_sheet_id");
       els.sheetUrlInput.value = "";
       updateSheetManageLink();
       els.sheetSyncStatus.textContent = "연동을 해제했습니다. 새로고침 시 기본 데이터로 돌아갑니다.";
@@ -1855,7 +1910,7 @@
     document.addEventListener("click", (e) => {
       const resetBtn = e.target.closest("[data-reset-checks]");
       if (resetBtn) {
-        localStorage.removeItem("kh_manual_checks");
+        safeStorageRemove("kh_manual_checks");
         buildSlidesHTML();
         renderCalendar();
         renderFinance();
@@ -1871,7 +1926,7 @@
 
       const openSheetsBtn = e.target.closest("[data-open-sheets]");
       if (openSheetsBtn) {
-        const savedId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+        const savedId = safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
         els.sheetUrlInput.value = savedId;
         els.sheetSyncStatus.textContent = savedId ? `현재 연결된 시트 ID: ${savedId}` : "연결된 시트가 없습니다. (기본 내장 데이터 사용 중)";
         els.sheetsModal.hidden = false;
@@ -1927,7 +1982,7 @@
 
   function updateSheetManageLink() {
     if (!els.sheetManageBtn) return;
-    const activeId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    const activeId = safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
     if (activeId) {
       els.sheetManageBtn.href = `https://docs.google.com/spreadsheets/d/${activeId}/edit`;
       els.sheetManageBtn.hidden = false;
@@ -1955,7 +2010,7 @@
     const hashIdx = SLIDES.findIndex((s) => s.id === hashId);
     goTo(hashIdx >= 0 ? hashIdx : 0, { replaceHistory: true });
 
-    const activeSheetId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId;
+    const activeSheetId = safeStorageGet("kh_sheet_id") || D.googleSheets?.spreadsheetId;
     if (activeSheetId) {
       syncFromGoogleSheets(activeSheetId, true);
     }
