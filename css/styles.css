@@ -1473,11 +1473,11 @@ body.font-large .guideline-sec p {
 
 @media (max-width: 780px) {
   #assetsContainer .sheet-table-wrap,
-  .audit-table-wrap {
+  #calendarContainer .audit-table-wrap {
     display: none;
   }
   #assetsContainer .asset-cards,
-  .audit-cards {
+  #calendarContainer .audit-cards {
     display: grid;
     gap: 6px;
   }
