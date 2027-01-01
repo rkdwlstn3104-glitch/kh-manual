@@ -280,13 +280,20 @@
     }
 
     if (results[3].status === "fulfilled" && results[3].value.length > 1) {
-      const { get } = makeColHelper(results[3].value[0]);
+      const headers = (results[3].value[0] || []).map((h) => String(h || "").trim());
+      const getCol = (r, names, fallbackIdx, fallbackVal = "") => {
+        for (const n of names) {
+          const idx = headers.indexOf(n);
+          if (idx >= 0) return r[idx] !== undefined && r[idx] !== "" ? r[idx] : fallbackVal;
+        }
+        return r[fallbackIdx] !== undefined && r[fallbackIdx] !== "" ? r[fallbackIdx] : fallbackVal;
+      };
       D.supplies = results[3].value.slice(1).map((r) => ({
-        category: get(r, "구분", 0, "기타"),
-        name: get(r, "품목명", 1, ""),
-        product: get(r, "규격제품명", 2, ""),
-        vendor: get(r, "발주처", 3, ""),
-        url: get(r, "구매링크", 4, "")
+        category: getCol(r, ["분류", "구분"], 0, "기타"),
+        name: getCol(r, ["품목", "품목명"], 1, ""),
+        product: getCol(r, ["제품명", "규격제품명"], 2, ""),
+        vendor: getCol(r, ["구매처", "발주처"], 3, ""),
+        url: getCol(r, ["구매링크"], 4, "")
       })).filter((s) => s.name || s.product);
       updatedCount++;
     }
@@ -691,9 +698,28 @@
     </div>`;
   }
 
-  function getSupplySearchUrl(item) {
-    if (item.url) return item.url;
-    return `https://www.coupang.com/np/search?q=${encodeURIComponent(item.product)}`;
+  function cleanSupplyQuery(product) {
+    return String(product || "")
+      .split("/")[0]
+      .replace(/[\[\]]/g, " ")
+      .replace(/\+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function getValidSupplyUrl(item) {
+    const raw = String(item?.url || "").trim();
+    return /^https?:\/\//i.test(raw) ? raw : "";
+  }
+
+  function getSupplySearchUrl(item, engine = "naver") {
+    const valid = getValidSupplyUrl(item);
+    if (engine === "direct" && valid) return valid;
+    const q = cleanSupplyQuery(item.product || item.name);
+    if (engine === "coupang") {
+      return `https://www.coupang.com/np/search?q=${encodeURIComponent(q)}`;
+    }
+    return `https://search.shopping.naver.com/search/all?query=${encodeURIComponent(q)}`;
   }
 
   function getMonthlyActionMessage(month) {
@@ -1380,15 +1406,24 @@
           <thead><tr><th>품목</th><th>제품명 / 구매 링크</th></tr></thead>
           <tbody>
             ${filtered
-              .map(
-                (s) => `<tr>
+              .map((s) => {
+                const validUrl = getValidSupplyUrl(s);
+                const isOfflineOnly = !validUrl && String(s.vendor || "").includes("편의점");
+                const linksHtml = isOfflineOnly
+                  ? `<span class="muted-xs">오프라인 구매 (${s.vendor})</span>`
+                  : [
+                      validUrl ? `<a class="g-link" href="${validUrl}" target="_blank" rel="noopener noreferrer">구매 링크 열기 ↗</a>` : "",
+                      `<a class="g-link" href="${getSupplySearchUrl(s, "naver")}" target="_blank" rel="noopener noreferrer">네이버 쇼핑 검색 ↗</a>`,
+                      `<a class="g-link" href="${getSupplySearchUrl(s, "coupang")}" target="_blank" rel="noopener noreferrer">쿠팡 검색 ↗</a>`
+                    ].filter(Boolean).join(" · ");
+                return `<tr>
                   <td><strong>${s.name}</strong><div class="muted-xs">${s.category}</div></td>
                   <td>
                     ${s.product} (${s.vendor})
-                    <div><a href="${getSupplySearchUrl(s)}" target="_blank" rel="noopener">${s.url ? "구매 링크 열기 ↗" : "쿠팡 검색하기 ↗"}</a></div>
+                    <div style="margin-top:4px;">${linksHtml}</div>
                   </td>
-                </tr>`
-              )
+                </tr>`;
+              })
               .join("")}
           </tbody>
         </table>
