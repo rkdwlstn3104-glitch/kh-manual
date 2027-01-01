@@ -550,10 +550,33 @@
     });
   }
 
+  const SHEET_GIDS = {
+    "운영위원회": "1215240724",
+    "집회시간_윤번": "1138511819",
+    "윤번설정": "438424489",
+    "월별윤번": "191854417",
+    "재정기준": "591642968",
+    "점검이력": "1351786973",
+    "자산_AS": "265389772",
+    "비품목록": "89398998"
+  };
+
   function syncNote(tabLabel) {
+    const activeId = localStorage.getItem("kh_sheet_id") || D.googleSheets?.spreadsheetId || "";
+    const linkedTabs = tabLabel
+      .split("·")
+      .map((part) => {
+        const name = part.trim();
+        const gid = SHEET_GIDS[name];
+        if (activeId && gid) {
+          return `<a class="g-link" href="https://docs.google.com/spreadsheets/d/${activeId}/htmlview/sheet?headers=true&gid=${gid}" target="_blank" rel="noopener">${name} 시트 보기 ↗</a>`;
+        }
+        return name;
+      })
+      .join(" · ");
     return isSheetSynced
-      ? `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets에서 실시간 동기화됨 (${tabLabel})</p>`
-      : `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets 동기화 대상 (${tabLabel})</p>`;
+      ? `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets에서 실시간 동기화됨 (${linkedTabs})</p>`
+      : `<p class="muted-xs" style="margin-top:8px;">※ Google Sheets 동기화 대상 (${linkedTabs})</p>`;
   }
 
   function showToast(msg) {
@@ -770,7 +793,7 @@
                 .join("")}
             </tbody>
           </table>
-          <p class="muted-xs" style="margin-top:8px;">※ ${D.committee.meetingRotation.note}</p>
+          ${syncNote("집회시간_윤번 · 윤번설정")}
         </div>
       </section>
     `);
