@@ -585,29 +585,30 @@
     htmlParts.push(`
       <section class="slide-card" data-slide="committee">
         ${slideHeadById("committee")}
-        <div class="grid-3 committee-cards">
+        <div class="box box-primary committee-slim">
           ${(coreCommittee.length ? coreCommittee : D.committee.members.slice(0, 3))
-            .map(
-              (m) => `<div class="box box-primary committee-card">
-                <div class="cc-top">
-                  <span class="cc-cong">${m.cong}</span>
-                  <span class="cc-role">${m.role}</span>
+            .map((m) => {
+              const shortRole = m.role.includes("조정자") ? "조정자" : "위원";
+              return `<div class="committee-row">
+                <div class="cr-left">
+                  <span class="cr-cong">${m.cong}</span>
+                  <strong class="cr-name">${m.name}</strong>
+                  <span class="cr-role">${shortRole}</span>
                 </div>
-                <div class="cc-main">
-                  <strong class="cc-name">${m.name}</strong>
-                  ${
-                    m.appointedAt && m.appointedAt !== "-"
-                      ? `<span class="muted-xs">임명 ${m.appointedAt}</span>`
-                      : ""
-                  }
+                <div class="cr-right">
                   ${
                     m.phone && m.phone !== "-"
-                      ? `<span class="cc-phone"><a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button></span>`
+                      ? `<a href="tel:${m.phone}">${m.phone}</a><button class="copy-btn" data-copy="${m.phone}">복사</button>`
+                      : ""
+                  }
+                  ${
+                    m.appointedAt && m.appointedAt !== "-"
+                      ? `<span class="muted-xs">${m.appointedAt}</span>`
                       : ""
                   }
                 </div>
-              </div>`
-            )
+              </div>`;
+            })
             .join("")}
         </div>
         ${
@@ -1762,18 +1763,6 @@
         }
       }
     });
-
-    let touchStartX = 0;
-    els.viewport.addEventListener("touchstart", (e) => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-    els.viewport.addEventListener("touchend", (e) => {
-      const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 65) {
-        if (diff < 0) goTo(currentIdx + 1);
-        else goTo(currentIdx - 1);
-      }
-    }, { passive: true });
   }
 
   function updateSheetManageLink() {
