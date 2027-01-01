@@ -3,7 +3,7 @@ window.GUIDELINE_DOCS = {
   "운영위 업무": {
     title: "왕국회관 운영 위원회 업무 (근거 지침: 양돌 15-20)",
     meta: "2026-01-01 기준 · 3개 회중(부천중동서부·부천중동남부·부천중국어)",
-    pdf: "docs/왕국회관 운영 위원회 업무.pdf",
+    pdf: "https://drive.google.com/file/d/1lOy7FVmyUmH5DEUyuKIdNCRguGIYVrJ1/view",
     sections: [
       {
         heading: "15~17항 · 운영 위원회 구성 및 안전 조정자",
@@ -42,7 +42,7 @@ window.GUIDELINE_DOCS = {
   "S-46": {
     title: "S-46-KO · 왕국회관 합의서",
     meta: "S-46-KO 4/21 · 공동 사용 회중 장로의 회 합의 양식",
-    pdf: "docs/S-46_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1bF8zochYGwW5INuC4iEDtcB2iLmxFUzE/view",
     sections: [
       {
         heading: "문서 구성 항목",
@@ -67,7 +67,7 @@ window.GUIDELINE_DOCS = {
   "S-288": {
     title: "S-288-KO · 왕국회관 안전 관리 계획",
     meta: "S-288-KO 1/26 · 일반 안전, 안내인, 비상 대응, 대피·훈련·점검",
-    pdf: "docs/S-288_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1MyPUtP-Fy8YT7bt7KjFehyRG4gwVMRbN/view",
     sections: [
       {
         heading: "1~6항 · 일반 안전 및 열쇠 관리",
@@ -110,7 +110,7 @@ window.GUIDELINE_DOCS = {
   "S-287": {
     title: "S-287-KO · 왕국회관 사이버 보안 지침",
     meta: "S-287-KO 7/24 · 계정, 하드웨어/SW, 인터넷·VoIP",
-    pdf: "docs/S-287_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1PKLToiQ_A1k_LgOqsXaxZMW3UMGCeDRf/view",
     sections: [
       {
         heading: "1~8항 · 계정 보안",
@@ -141,7 +141,7 @@ window.GUIDELINE_DOCS = {
   "S-5": {
     title: "S-5-KO · 왕국회관 정보 양식",
     meta: "S-5-KO 3/19 · 지부 봉사부 제출용",
-    pdf: "docs/S-5_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1vrbnWOaZhN_2-GNSEZ1r7pLMLA48sUEu/view",
     sections: [
       {
         heading: "작성 및 제출 기준",
@@ -160,7 +160,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "S-42": {
     title: "S-42b · 왕국회관 운영 위원회 회계 지침",
     meta: "S-42b · 은행 계좌(주 계좌) 보관 운영 위원회 회계 지침",
-    pdf: "docs/S-42b_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1JnDd9PC469lWIJESiRnG0hGTlmVCRdPh/view",
     sections: [
       {
         heading: "1~7항 · 주 계좌 및 담당자",
@@ -182,7 +182,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "DC-82": {
     title: "DC-82-KO · 안전하게 함께 일함—신권적인 건축과 유지·보수를 위한 표준",
     meta: "DC-82-KO (2022년 2월) · 건축 및 유지·보수 안전 표준",
-    pdf: "docs/DC-82_KO.pdf",
+    pdf: "https://drive.google.com/file/d/16aTRKovf71oCeKXfAyF7v1Rm342BJ305/view",
     sections: [
       {
         heading: "개요 및 구성",
@@ -198,7 +198,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "S-289": {
     title: "S-289-KO · 왕국회관 안전 관리 계획 훈련 골자",
     meta: "S-289-KO No. 1 (1/26) · 제1번 안내인의 책임 (30분)",
-    pdf: "docs/S-289_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1JlGcOByuN9687MJYTrh_4HtN9yeqaVQ_/view",
     sections: [
       {
         heading: "훈련 구성 및 주요 내용",
@@ -215,7 +215,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "TO-5": {
     title: "TO-5-KO · 위험 및 사고 보고서",
     meta: "TO-5-KO (7/21) · 안전·보안·부상·자산 피해 보고 양식",
-    pdf: "docs/TO-5_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1ypa16o-RQqfwek1PIycqK0XZTdb3REf0/view",
     sections: [
       {
         heading: "작성 대상 및 주요 기재 항목",
@@ -230,7 +230,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "S-179": {
     title: "S-179-KO · 모임을 위한 화상 회의 시스템",
     meta: "S-179-KO · Zoom 등 화상 회의 운영 및 보안 지침",
-    pdf: "docs/S-179_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1ob5UWCr9fmpfYWibXYgrvXv3BpebkfBR/view",
     sections: [
       {
         heading: "화상 회의 조직 및 보안 (11~12항 등)",
@@ -248,7 +248,7 @@ Object.assign(window.GUIDELINE_DOCS, {
   "TO-5i": {
     title: "TO-5i-KO · 「위험 및 사고 보고서」 지침",
     meta: "TO-5i-KO 11/26 · 보고 기준, 제한적 보고 절차, 문서 보존 기간",
-    pdf: "docs/TO-5i_KO.pdf",
+    pdf: "https://drive.google.com/file/d/1Gq8eV15KwESQ43sDHfIhmRusbVKo7Yn6/view",
     sections: [
       {
         heading: "1~6항 · 제한적 보고 절차 및 제출 기한",

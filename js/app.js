@@ -490,7 +490,7 @@
     }
   }
 
-  function openGuideline(code, mode = "pdf") {
+  function openGuideline(code, mode = "summary") {
     const docs = window.GUIDELINE_DOCS || {};
     const key = docs[code] ? code : (Object.keys(docs).find((k) => code.includes(k)) || "운영위 업무");
     const doc = docs[key];
@@ -499,19 +499,21 @@
     els.guidelineModalMeta.textContent = doc.meta;
 
     const pdfUrl = doc.pdf ? encodeURI(doc.pdf) : "";
+    const isDrivePdf = pdfUrl.startsWith("https://drive.google.com/");
     const toolbar = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:4px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
         <div class="pill-group">
-          ${pdfUrl ? `<button type="button" class="pill-btn ${mode === "pdf" ? "active" : ""}" data-gmode="pdf" data-gcode="${key}">📄 PDF 원문 보기</button>` : ""}
-          <button type="button" class="pill-btn ${mode === "summary" || !pdfUrl ? "active" : ""}" data-gmode="summary" data-gcode="${key}">📝 핵심 요약 보기</button>
+          ${pdfUrl && !isDrivePdf ? `<button type="button" class="pill-btn ${mode === "pdf" ? "active" : ""}" data-gmode="pdf" data-gcode="${key}">📄 PDF 원문 보기</button>` : ""}
+          <button type="button" class="pill-btn ${mode === "summary" || !pdfUrl || isDrivePdf ? "active" : ""}" data-gmode="summary" data-gcode="${key}">📝 핵심 요약</button>
         </div>
-        ${pdfUrl ? `<a class="nav-pill" href="${pdfUrl}" target="_blank" rel="noopener">새 탭에서 열기 / 저장 ↗</a>` : ""}
+        ${pdfUrl ? `<a class="nav-pill btn-primary" href="${pdfUrl}" target="_blank" rel="noopener" style="text-decoration:none;">📂 Google Drive에서 PDF 원문 열기 ↗</a>` : ""}
       </div>
+      ${isDrivePdf ? `<p class="muted-xs" style="margin-bottom:8px;">※ 보안 정책상 PDF 원문은 Google Drive(접근 권한 보유자 전용)에서 열람할 수 있습니다.</p>` : ""}
     `;
 
     const useMobilePdfViewer = window.innerWidth <= 780 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    if (mode === "pdf" && pdfUrl) {
+    if (mode === "pdf" && pdfUrl && !isDrivePdf) {
       els.guidelineModalBody.style.flex = "1";
       if (useMobilePdfViewer) {
         els.guidelineModalBody.innerHTML = `
@@ -1943,7 +1945,7 @@
       if (copyBtn) copyText(copyBtn.dataset.copy);
 
       const gBtn = e.target.closest("[data-guideline]");
-      if (gBtn) openGuideline(gBtn.dataset.guideline, "pdf");
+      if (gBtn) openGuideline(gBtn.dataset.guideline, "summary");
 
       const gModeBtn = e.target.closest("[data-gmode]");
       if (gModeBtn) openGuideline(gModeBtn.dataset.gcode, gModeBtn.dataset.gmode);
